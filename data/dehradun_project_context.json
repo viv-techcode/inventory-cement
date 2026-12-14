@@ -1,0 +1,42 @@
+{
+  "as_of": "2026-07-02",
+  "transaction_attribution": false,
+  "notice": "These publicly documented projects provide city context only. No sale, receipt, stock balance, price, or forecast in this application is attributed to these named projects.",
+  "archetypes": [
+    {"type": "Individual house / renovation", "demand_pattern": "Smaller, intermittent deliveries; masonry and finishing needs vary by stage."},
+    {"type": "Apartment development", "demand_pattern": "Larger, phased requirements with repeated concrete, reinforcement and masonry demand."},
+    {"type": "School / education building", "demand_pattern": "Institutional project with concentrated structural and masonry phases."},
+    {"type": "Hospital / healthcare building", "demand_pattern": "Phased institutional construction with structural work and service-related changes."},
+    {"type": "Office / commercial building", "demand_pattern": "Multi-floor works with concrete, reinforcement and masonry peaks."}
+  ],
+  "public_projects": [
+    {
+      "name": "New gynaecology and paediatrics ward, Government Doon Medical College and Hospital",
+      "type": "Hospital / healthcare building",
+      "period_note": "Local reporting on 25 January 2024 described foundation work underway and a planned two-year, seven-storey wing. This supports city context during part of the ledger period; actual progress is not asserted here.",
+      "source_title": "Times of India, 25 January 2024",
+      "source_url": "https://timesofindia.indiatimes.com/city/dehradun/panic-at-doon-hosp-as-construction-work-displaces-soil/articleshow/107130149.cms"
+    },
+    {
+      "name": "UG, intern and senior resident hostels and Type-V residences, Doon Medical College",
+      "type": "Hospital / institutional housing",
+      "period_note": "Bridge and Roof Co. (India) Ltd. issued the tender on 16 August 2024 with an 18-month stated completion period.",
+      "source_title": "Bridge and Roof Co. (India) Ltd. e-NIT, 16 August 2024",
+      "source_url": "https://www.bridgeroof.co.in/Upload/Tenders/17569-2024-Aug-17-13-53-1.pdf"
+    },
+    {
+      "name": "Integrated Office Complex Green Building, Dehradun Smart City",
+      "type": "Office / commercial building",
+      "period_note": "The Comptroller and Auditor General reported work commenced in March 2024 and 10% physical progress by September 2024.",
+      "source_title": "CAG Report on Implementation of Smart Cities Mission in Dehradun",
+      "source_url": "https://cag.gov.in/webroot/uploads/download_audit_report/2025/Report-No.-05-Smart-Cities-UK---19-11-2025-signed-069b02aa24e1a16.54541284.pdf"
+    },
+    {
+      "name": "Park Belles Phase 2, Dehradun (UK RERA UKREP05240000559)",
+      "type": "Apartment development",
+      "period_note": "The public UK RERA register entry was recorded as registered on 17 May 2024. A completion date and construction progress are not published in the cited register summary, so neither is inferred.",
+      "source_title": "UK RERA register summary, project UKREP05240000559",
+      "source_url": "https://inspectrera.com/p/uk/ukrep05240000559-park-belles-phase-2"
+    }
+  ]
+}

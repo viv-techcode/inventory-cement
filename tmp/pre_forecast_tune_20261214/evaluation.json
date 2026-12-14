@@ -1,0 +1,388 @@
+{
+  "protocol": "Three expanding pre-test folds select per-pair model by MAE. Final 16 complete weeks are a fixed-origin recursive test. 90% empirical bands calibrated before test; coverage is measured, not guaranteed.",
+  "synthetic": true,
+  "target": "Fulfilled material consumption including recorded wastage; unfilled requests are not magically recovered.",
+  "overall_macro_wape": {
+    "Moving Average": {
+      "mean_wape_pct": 44.271460437771914,
+      "series_count": 30
+    },
+    "Multiple Linear Regression": {
+      "mean_wape_pct": 43.28562508322753,
+      "series_count": 30
+    },
+    "Naive": {
+      "mean_wape_pct": 54.08883963323818,
+      "series_count": 30
+    },
+    "Random Forest": {
+      "mean_wape_pct": 42.40411881665114,
+      "series_count": 30
+    },
+    "Seasonal Naive": {
+      "mean_wape_pct": 60.30833467796437,
+      "series_count": 30
+    },
+    "XGBoost": {
+      "mean_wape_pct": 41.110404933111546,
+      "series_count": 30
+    }
+  },
+  "per_material": [
+    {
+      "material": "Aggregate 20 mm",
+      "unit": "m3",
+      "model": "Moving Average",
+      "mae": 4.57946604654387,
+      "rmse": 6.7999629979219,
+      "bias": -2.718916718669353,
+      "wape_pct": 43.99499038980571,
+      "observations": 96
+    },
+    {
+      "material": "Aggregate 20 mm",
+      "unit": "m3",
+      "model": "Multiple Linear Regression",
+      "mae": 4.2059440161002835,
+      "rmse": 6.393058744943635,
+      "bias": -0.9206561244083121,
+      "wape_pct": 40.40655934288303,
+      "observations": 96
+    },
+    {
+      "material": "Aggregate 20 mm",
+      "unit": "m3",
+      "model": "Naive",
+      "mae": 5.2334375,
+      "rmse": 7.142389087343253,
+      "bias": -4.567395833333333,
+      "wape_pct": 50.27770272298778,
+      "observations": 96
+    },
+    {
+      "material": "Aggregate 20 mm",
+      "unit": "m3",
+      "model": "Random Forest",
+      "mae": 4.27663786769175,
+      "rmse": 5.7870278437336635,
+      "bias": -0.31270601649166335,
+      "wape_pct": 41.08571610259569,
+      "observations": 96
+    },
+    {
+      "material": "Aggregate 20 mm",
+      "unit": "m3",
+      "model": "Seasonal Naive",
+      "mae": 5.397395833333333,
+      "rmse": 7.3653482747479995,
+      "bias": 0.5213541666666667,
+      "wape_pct": 51.85285258238515,
+      "observations": 96
+    },
+    {
+      "material": "Aggregate 20 mm",
+      "unit": "m3",
+      "model": "XGBoost",
+      "mae": 4.069010971883933,
+      "rmse": 5.806545194377584,
+      "bias": -0.506960265537103,
+      "wape_pct": 39.09104179059289,
+      "observations": 96
+    },
+    {
+      "material": "Clay Bricks",
+      "unit": "piece",
+      "model": "Moving Average",
+      "mae": 169.30632449318364,
+      "rmse": 241.93146185766696,
+      "bias": -90.26140314809648,
+      "wape_pct": 44.95852830091179,
+      "observations": 96
+    },
+    {
+      "material": "Clay Bricks",
+      "unit": "piece",
+      "model": "Multiple Linear Regression",
+      "mae": 186.7355583428266,
+      "rmse": 260.88113015287047,
+      "bias": -83.22989975481114,
+      "wape_pct": 49.586782476519566,
+      "observations": 96
+    },
+    {
+      "material": "Clay Bricks",
+      "unit": "piece",
+      "model": "Naive",
+      "mae": 184.14583333333334,
+      "rmse": 269.6733363410875,
+      "bias": -164.41666666666666,
+      "wape_pct": 48.899092719628236,
+      "observations": 96
+    },
+    {
+      "material": "Clay Bricks",
+      "unit": "piece",
+      "model": "Random Forest",
+      "mae": 181.9372050335014,
+      "rmse": 240.20536296665574,
+      "bias": -19.67791404533142,
+      "wape_pct": 48.31260146939626,
+      "observations": 96
+    },
+    {
+      "material": "Clay Bricks",
+      "unit": "piece",
+      "model": "Seasonal Naive",
+      "mae": 252.5,
+      "rmse": 342.8147276591249,
+      "bias": 38.520833333333336,
+      "wape_pct": 67.05023235229032,
+      "observations": 96
+    },
+    {
+      "material": "Clay Bricks",
+      "unit": "piece",
+      "model": "XGBoost",
+      "mae": 164.52970806757608,
+      "rmse": 224.77125507275002,
+      "bias": -41.53108517328898,
+      "wape_pct": 43.69011942489296,
+      "observations": 96
+    },
+    {
+      "material": "OPC Cement",
+      "unit": "50 kg bag",
+      "model": "Moving Average",
+      "mae": 33.88167842168574,
+      "rmse": 51.36736622550633,
+      "bias": -25.502370929369743,
+      "wape_pct": 42.48486322468432,
+      "observations": 96
+    },
+    {
+      "material": "OPC Cement",
+      "unit": "50 kg bag",
+      "model": "Multiple Linear Regression",
+      "mae": 25.852666910443276,
+      "rmse": 39.84594405590754,
+      "bias": -5.230928033281267,
+      "wape_pct": 32.4171371917784,
+      "observations": 96
+    },
+    {
+      "material": "OPC Cement",
+      "unit": "50 kg bag",
+      "model": "Naive",
+      "mae": 43.875,
+      "rmse": 61.05154925689164,
+      "bias": -41.583333333333336,
+      "wape_pct": 55.01567398119123,
+      "observations": 96
+    },
+    {
+      "material": "OPC Cement",
+      "unit": "50 kg bag",
+      "model": "Random Forest",
+      "mae": 27.62378375326125,
+      "rmse": 42.69399543946925,
+      "bias": -6.853268949365705,
+      "wape_pct": 34.63797335832132,
+      "observations": 96
+    },
+    {
+      "material": "OPC Cement",
+      "unit": "50 kg bag",
+      "model": "Seasonal Naive",
+      "mae": 32.385416666666664,
+      "rmse": 45.648909260426656,
+      "bias": 3.6145833333333335,
+      "wape_pct": 40.60867293625915,
+      "observations": 96
+    },
+    {
+      "material": "OPC Cement",
+      "unit": "50 kg bag",
+      "model": "XGBoost",
+      "mae": 27.126341621081036,
+      "rmse": 41.78260519274936,
+      "bias": -8.270062883694967,
+      "wape_pct": 34.01422146844017,
+      "observations": 96
+    },
+    {
+      "material": "River Sand",
+      "unit": "m3",
+      "model": "Moving Average",
+      "mae": 2.5008696077687396,
+      "rmse": 3.2845374302102868,
+      "bias": -1.4950965803189318,
+      "wape_pct": 39.40445810559988,
+      "observations": 96
+    },
+    {
+      "material": "River Sand",
+      "unit": "m3",
+      "model": "Multiple Linear Regression",
+      "mae": 2.1718644087306855,
+      "rmse": 2.975006663913751,
+      "bias": -0.3711216332490495,
+      "wape_pct": 34.22055265857172,
+      "observations": 96
+    },
+    {
+      "material": "River Sand",
+      "unit": "m3",
+      "model": "Naive",
+      "mae": 3.3660416666666664,
+      "rmse": 4.231226673987895,
+      "bias": -3.0400000000000005,
+      "wape_pct": 53.03637079831932,
+      "observations": 96
+    },
+    {
+      "material": "River Sand",
+      "unit": "m3",
+      "model": "Random Forest",
+      "mae": 2.0894893426247587,
+      "rmse": 2.8485674248010673,
+      "bias": -0.18783814340245644,
+      "wape_pct": 32.922626196818676,
+      "observations": 96
+    },
+    {
+      "material": "River Sand",
+      "unit": "m3",
+      "model": "Seasonal Naive",
+      "mae": 2.922916666666666,
+      "rmse": 3.7526199181371944,
+      "bias": 0.51625,
+      "wape_pct": 46.05435924369747,
+      "observations": 96
+    },
+    {
+      "material": "River Sand",
+      "unit": "m3",
+      "model": "XGBoost",
+      "mae": 2.058481990098953,
+      "rmse": 2.767092547294911,
+      "bias": -0.24161980330944063,
+      "wape_pct": 32.43406497004653,
+      "observations": 96
+    },
+    {
+      "material": "TMT Fe500D 12 mm",
+      "unit": "kg",
+      "model": "Moving Average",
+      "mae": 191.15546688498094,
+      "rmse": 285.89548182153,
+      "bias": -74.74728952463677,
+      "wape_pct": 58.14062294762275,
+      "observations": 96
+    },
+    {
+      "material": "TMT Fe500D 12 mm",
+      "unit": "kg",
+      "model": "Multiple Linear Regression",
+      "mae": 185.05239415147153,
+      "rmse": 280.22189671546306,
+      "bias": -55.51012978425962,
+      "wape_pct": 56.2843514195142,
+      "observations": 96
+    },
+    {
+      "material": "TMT Fe500D 12 mm",
+      "unit": "kg",
+      "model": "Naive",
+      "mae": 187.32291666666666,
+      "rmse": 276.8206963300733,
+      "bias": -97.44791666666667,
+      "wape_pct": 56.97493901086715,
+      "observations": 96
+    },
+    {
+      "material": "TMT Fe500D 12 mm",
+      "unit": "kg",
+      "model": "Random Forest",
+      "mae": 169.04069867255225,
+      "rmse": 264.8087452958755,
+      "bias": -79.16167497266332,
+      "wape_pct": 51.41433663645729,
+      "observations": 96
+    },
+    {
+      "material": "TMT Fe500D 12 mm",
+      "unit": "kg",
+      "model": "Seasonal Naive",
+      "mae": 193.66666666666666,
+      "rmse": 269.545914456146,
+      "bias": 0.08333333333333333,
+      "wape_pct": 58.904413395431355,
+      "observations": 96
+    },
+    {
+      "material": "TMT Fe500D 12 mm",
+      "unit": "kg",
+      "model": "XGBoost",
+      "mae": 172.03222831090292,
+      "rmse": 266.53939823437435,
+      "bias": -82.64216232299805,
+      "wape_pct": 52.32422113818927,
+      "observations": 96
+    }
+  ],
+  "selected_per_material": [
+    {
+      "material": "Aggregate 20 mm",
+      "unit": "m3",
+      "model": "Validation-selected",
+      "mae": 4.475370001022985,
+      "rmse": 5.920145541882797,
+      "bias": -0.2579848958832655,
+      "wape_pct": 42.99493831479045,
+      "observations": 96
+    },
+    {
+      "material": "Clay Bricks",
+      "unit": "piece",
+      "model": "Validation-selected",
+      "mae": 196.62011561816493,
+      "rmse": 269.992468338065,
+      "bias": -69.1053490917571,
+      "wape_pct": 52.2115819300283,
+      "observations": 96
+    },
+    {
+      "material": "OPC Cement",
+      "unit": "50 kg bag",
+      "model": "Validation-selected",
+      "mae": 27.40481276907049,
+      "rmse": 41.401332891920035,
+      "bias": -5.10568421743201,
+      "wape_pct": 34.36340159131096,
+      "observations": 96
+    },
+    {
+      "material": "River Sand",
+      "unit": "m3",
+      "model": "Validation-selected",
+      "mae": 2.1572013415838933,
+      "rmse": 2.993328288021851,
+      "bias": -0.3347096900690163,
+      "wape_pct": 33.989516936721,
+      "observations": 96
+    },
+    {
+      "material": "TMT Fe500D 12 mm",
+      "unit": "kg",
+      "model": "Validation-selected",
+      "mae": 193.42899439499772,
+      "rmse": 282.57761530005246,
+      "bias": -30.10896971663621,
+      "wape_pct": 58.83212451896138,
+      "observations": 96
+    }
+  ],
+  "selected_macro_wape": 47.799382254177566,
+  "selected_interval_coverage_pct": 80.41666666666667,
+  "dataset_sha256": "986bbb0a46da977830ef453000b944f242a2ce237a03fa51aac2058112455f5d"
+}

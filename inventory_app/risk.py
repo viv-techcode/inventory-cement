@@ -43,6 +43,8 @@ def calculate_inventory_risk(
     review_period_weeks: float = DEFAULT_REVIEW_PERIOD_WEEKS,
     max_cover_days: float = MAX_COVER_DAYS,
     as_of: date | None = None,
+    daily_demand_std: float | None = None,
+    lead_time_std_days: float = 0.0,
 ) -> dict[str, Any]:
     """Compute risk, coverage, reorder point, and a rounded order suggestion.
 
@@ -65,6 +67,8 @@ def calculate_inventory_risk(
         ("holding_rate", holding_rate),
         ("review_period_weeks", review_period_weeks),
         ("max_cover_days", max_cover_days),
+        ("daily_demand_std", daily_demand_std),
+        ("lead_time_std_days", lead_time_std_days),
     ):
         if value is not None and _finite(value) and float(value) < 0:
             raise ValueError(f"{name} cannot be negative.")
@@ -96,7 +100,8 @@ def calculate_inventory_risk(
 
     lead_weeks = (lead_days / 7.0) if lead_days is not None else None
     lead_time_demand = demand * lead_weeks if demand is not None and lead_weeks is not None else None
-    safety_stock = z_score * sigma * math.sqrt(lead_weeks) if lead_weeks is not None else None
+    daily_sigma = float(daily_demand_std) if _finite(daily_demand_std) else sigma / math.sqrt(7.0)
+    safety_stock = z_score * math.sqrt(lead_days * daily_sigma ** 2 + ((demand or 0) / 7.0) ** 2 * lead_time_std_days ** 2) if lead_days is not None else None
     reorder_point = lead_time_demand + safety_stock if lead_time_demand is not None and safety_stock is not None else None
     days_cover = (stock / (demand / 7.0)) if stock is not None and demand is not None and demand > 0 else None
     overstock = bool(days_cover is not None and days_cover > float(max_cover_days))
@@ -123,10 +128,8 @@ def calculate_inventory_risk(
     if status == "ready" and level in {"HIGH", "MEDIUM"}:
         target_level = demand * (lead_weeks + float(review_period_weeks)) + safety_stock
         gap = max(0.0, target_level - max(stock, 0.0) - incoming)
-        if _finite(unit_price_inr) and float(unit_price_inr) > 0 and holding_rate > 0:
-            annual_demand = demand * 52.0
-            eoq = math.sqrt(2.0 * annual_demand * float(order_cost_inr) / (float(unit_price_inr) * float(holding_rate)))
-        raw_quantity = max(gap, eoq, float(minimum_order_qty))
+        # Min/max policy: uncertain cost assumptions must not inflate the order.
+        raw_quantity = max(gap, float(minimum_order_qty)) if gap > 0 else 0.0
         if raw_quantity > 0:
             quantity = _round_up(raw_quantity, float(pack_size))
 
@@ -184,6 +187,9 @@ def calculate_inventory_risk(
         "on_hand_stock": stock,
         "forecast_weekly_demand": demand,
         "forecast_error_sigma": sigma,
+        "daily_demand_std": daily_sigma,
+        "lead_time_std_days": lead_time_std_days,
+        "safety_stock_formula": "z * sqrt(L * daily_std^2 + daily_mean^2 * lead_std^2)",
         "lead_time_days": lead_days,
         "lead_time_weeks": lead_weeks,
         "lead_time_demand": lead_time_demand,
@@ -206,6 +212,29 @@ def calculate_inventory_risk(
             "confidence": confidence,
         },
     }
+
+
+def observed_variability(session, site_id: int, material_id: int, as_of: date) -> dict:
+    """Past 90 calendar days and completed supplier receipts only; never future data."""
+    import numpy as np
+    from sqlalchemy import select
+    from inventory_app.models import InventoryTransaction, ReceiptRecord, PurchaseOrderLine, PurchaseOrder
+    start = as_of - timedelta(days=89)
+    daily = np.zeros(90)
+    rows = session.execute(select(InventoryTransaction.transaction_date, InventoryTransaction.quantity, InventoryTransaction.transaction_type).where(
+        InventoryTransaction.site_id == site_id, InventoryTransaction.material_id == material_id,
+        InventoryTransaction.transaction_date >= start, InventoryTransaction.transaction_date <= as_of,
+        InventoryTransaction.transaction_type.in_(["consumption", "adjustment"]))).all()
+    for day, quantity, kind in rows:
+        daily[(day-start).days] += float(quantity) if kind == "consumption" else max(0, -float(quantity))
+    receipts = session.execute(select(ReceiptRecord.receipt_date, PurchaseOrder.order_date).join(
+        PurchaseOrderLine, ReceiptRecord.purchase_order_line_id == PurchaseOrderLine.id).join(
+        PurchaseOrder, PurchaseOrderLine.purchase_order_id == PurchaseOrder.id).where(
+        PurchaseOrder.site_id == site_id, PurchaseOrderLine.material_id == material_id,
+        ReceiptRecord.receipt_date >= start, ReceiptRecord.receipt_date <= as_of)).all()
+    leads = [(received-ordered).days for received, ordered in receipts if received >= ordered]
+    return {"daily_demand_std": float(daily.std(ddof=1)),
+            "lead_time_std_days": float(np.std(leads, ddof=1)) if len(leads)>1 else 0.0}
 
 
 def material_order_parameters(material: str, *, unit_price_inr: float | None = None) -> dict[str, float]:

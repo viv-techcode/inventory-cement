@@ -22,7 +22,7 @@ from inventory_app.forecasting import (
 from inventory_app.inventory import get_current_balance, local_today
 from inventory_app.reorder import get_reorder_rule, stock_reorder_status
 from inventory_app.replenishment import estimate_historical_daily_rate
-from inventory_app.risk import calculate_inventory_risk, material_order_parameters
+from inventory_app.risk import observed_variability, calculate_inventory_risk, material_order_parameters
 from inventory_app.procurement import eligible_incoming_for_material
 from inventory_app.models import PlannerRun
 
@@ -111,6 +111,7 @@ def _risk_result(
     incoming_qty: float = 0.0,
     minimum_order_qty: float = 0.0,
     pack_size: float | None = None,
+    variability: dict | None = None,
 ):
     params = material_order_parameters(material.name, unit_price_inr=material.benchmark_unit_price_inr)
     return calculate_inventory_risk(
@@ -128,6 +129,7 @@ def _risk_result(
         service_level=service_level,
         holding_rate=params["holding_rate"],
         as_of=as_of,
+        **(variability or {}),
     )
 
 
@@ -305,7 +307,7 @@ def calculate_replenishment_api(
             delivery.get("unit", material.unit) == material.unit
             and delivery.get("status") in {"Approved", "Partially received", "Confirmed"}
             and expected_date is not None
-            and expected_date <= lead_arrival
+            and today <= expected_date <= lead_arrival
         ):
             eligible_incoming_qty += float(delivery.get("quantity", 0))
 
@@ -335,6 +337,7 @@ def calculate_replenishment_api(
         incoming_qty=eligible_incoming_qty,
         minimum_order_qty=minimum_order,
         pack_size=order_pack,
+        variability=observed_variability(session, site.id, material.id, today),
     )
     recommended_quantity = float(risk["order_quantity"])
     capacity_conflict = maximum_stock is not None and float(operational_stock) + eligible_incoming_qty + recommended_quantity > float(maximum_stock)
@@ -374,7 +377,7 @@ def calculate_replenishment_api(
         "estimated_order_cost_inr": round(estimated_cost, 2) if estimated_cost is not None else None,
         "provisional": False,
         "warnings": [],
-        "explanation": "Shared risk calculation: lead-time demand + service-level safety stock; order-up-to/EOQ candidate rounded to the configured pack.",
+        "explanation": "Shared risk calculation: lead-time demand + service-level safety stock; one-week min/max order-up-to candidate rounded to the configured pack.",
         "risk": risk,
     }
     return _record_planner_run(session, site, material, _result(  status=risk["risk_level"].title(),

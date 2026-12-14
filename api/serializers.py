@@ -140,7 +140,7 @@ def forecast_payload(
             forest = list(forest.named_steps.values())[-1]
         importances = getattr(forest, "feature_importances_", None)
         if importances is not None and len(importances) == 6:
-            names = ["lag_1", "lag_2", "lag_3", "lag_4", "rolling_mean_4", "rolling_std_4"]
+            names = ["lag_1", "lag_2", "lag_3", "lag_4", "rolling_mean_4", "rolling_std_4", "week_sin", "week_cos", "monsoon", "post_monsoon"]
             feature_importance = sorted(
                 [
                     {"feature": name, "importance": as_number(value)}

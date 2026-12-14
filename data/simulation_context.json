@@ -1,0 +1,3806 @@
+{
+  "synthetic": true,
+  "seed": 20261214,
+  "date_start": "2024-04-01",
+  "date_end": "2026-06-30",
+  "description": "Mid-size Dehradun planning scenario. Ledger retains dated material prices and consolidates customer invoices by site/material/month; individual purchase receipts keep their recorded dates and adjustments are grouped by site/material/year. Daily activity follows project phases and seasonal factors with moderate variation appropriate to steady mid-size demand. Daily demand history remains available for weekly forecasting. Revenue target is approximately INR 6,000,000 across the full period. Public project names in dehradun_project_context.json provide sourced city context only and are not linked to ledger transactions. Prices are dated estimates, not supplier invoices. Unfilled demand is censored in the sales forecasting target.",
+  "business_scale": {
+    "target_revenue_inr": 6000000,
+    "maximum_ledger_rows": 3000,
+    "volume_factor": 0.0348,
+    "aggregation": "Sales invoices grouped by site/material/month; individual dated purchase receipts; annual grouped adjustments; daily operating history retained separately."
+  },
+  "price_methodology": {
+    "anchor_date": "2024-04-01",
+    "basis": "Indicative ex-GST INR per ledger unit. Cement and steel annual factors follow all-India WPI annual averages; brick and bulk factors are conservative scenario indices. Factors are linearly interpolated at fiscal-year boundaries. This is not a local invoice series.",
+    "sources": [
+      {
+        "title": "Economic Survey 2024-25, Table 4.2",
+        "url": "https://www.indiabudget.gov.in/budget2025-26/economicsurvey/doc/stat/tab4.2.pdf"
+      },
+      {
+        "title": "Uttarakhand PWD Schedule of Rates portal",
+        "url": "https://mis.pwduk.in/pwd/sor"
+      }
+    ]
+  },
+  "orders": {
+    "PO-000001": {
+      "order_date": "2024-04-01",
+      "expected_delivery_date": "2024-04-10",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000002": {
+      "order_date": "2024-04-01",
+      "expected_delivery_date": "2024-04-10",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000003": {
+      "order_date": "2024-04-02",
+      "expected_delivery_date": "2024-04-11",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000004": {
+      "order_date": "2024-04-02",
+      "expected_delivery_date": "2024-04-08",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000005": {
+      "order_date": "2024-04-05",
+      "expected_delivery_date": "2024-04-14",
+      "actual_lead_days": 16,
+      "emergency": false
+    },
+    "PO-000006": {
+      "order_date": "2024-04-06",
+      "expected_delivery_date": "2024-04-10",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000007": {
+      "order_date": "2024-04-08",
+      "expected_delivery_date": "2024-04-14",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000008": {
+      "order_date": "2024-04-09",
+      "expected_delivery_date": "2024-04-15",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000009": {
+      "order_date": "2024-04-09",
+      "expected_delivery_date": "2024-04-15",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000010": {
+      "order_date": "2024-04-09",
+      "expected_delivery_date": "2024-04-13",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000011": {
+      "order_date": "2024-04-10",
+      "expected_delivery_date": "2024-04-16",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000012": {
+      "order_date": "2024-04-12",
+      "expected_delivery_date": "2024-04-18",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000013": {
+      "order_date": "2024-04-12",
+      "expected_delivery_date": "2024-04-21",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000014": {
+      "order_date": "2024-04-12",
+      "expected_delivery_date": "2024-04-21",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000015": {
+      "order_date": "2024-04-13",
+      "expected_delivery_date": "2024-04-22",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000016": {
+      "order_date": "2024-04-18",
+      "expected_delivery_date": "2024-04-22",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000017": {
+      "order_date": "2024-04-20",
+      "expected_delivery_date": "2024-04-24",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000018": {
+      "order_date": "2024-04-20",
+      "expected_delivery_date": "2024-04-26",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000019": {
+      "order_date": "2024-04-22",
+      "expected_delivery_date": "2024-04-26",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000020": {
+      "order_date": "2024-04-22",
+      "expected_delivery_date": "2024-04-28",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000021": {
+      "order_date": "2024-04-22",
+      "expected_delivery_date": "2024-05-01",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000022": {
+      "order_date": "2024-04-22",
+      "expected_delivery_date": "2024-04-28",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000023": {
+      "order_date": "2024-04-23",
+      "expected_delivery_date": "2024-04-29",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000024": {
+      "order_date": "2024-04-23",
+      "expected_delivery_date": "2024-05-02",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000025": {
+      "order_date": "2024-04-24",
+      "expected_delivery_date": "2024-04-28",
+      "actual_lead_days": 1,
+      "emergency": false
+    },
+    "PO-000026": {
+      "order_date": "2024-04-25",
+      "expected_delivery_date": "2024-05-04",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000027": {
+      "order_date": "2024-04-25",
+      "expected_delivery_date": "2024-05-01",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000028": {
+      "order_date": "2024-04-30",
+      "expected_delivery_date": "2024-05-04",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000029": {
+      "order_date": "2024-05-01",
+      "expected_delivery_date": "2024-05-05",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000030": {
+      "order_date": "2024-05-01",
+      "expected_delivery_date": "2024-05-10",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000031": {
+      "order_date": "2024-05-01",
+      "expected_delivery_date": "2024-05-07",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000032": {
+      "order_date": "2024-05-01",
+      "expected_delivery_date": "2024-05-10",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000033": {
+      "order_date": "2024-05-01",
+      "expected_delivery_date": "2024-05-05",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000034": {
+      "order_date": "2024-05-02",
+      "expected_delivery_date": "2024-05-02",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000035": {
+      "order_date": "2024-05-03",
+      "expected_delivery_date": "2024-05-12",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000036": {
+      "order_date": "2024-05-03",
+      "expected_delivery_date": "2024-05-07",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000037": {
+      "order_date": "2024-05-06",
+      "expected_delivery_date": "2024-05-12",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000038": {
+      "order_date": "2024-05-08",
+      "expected_delivery_date": "2024-05-17",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000039": {
+      "order_date": "2024-05-10",
+      "expected_delivery_date": "2024-05-16",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000040": {
+      "order_date": "2024-05-10",
+      "expected_delivery_date": "2024-05-14",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000041": {
+      "order_date": "2024-05-10",
+      "expected_delivery_date": "2024-05-15",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000042": {
+      "order_date": "2024-05-10",
+      "expected_delivery_date": "2024-05-19",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000043": {
+      "order_date": "2024-05-11",
+      "expected_delivery_date": "2024-05-17",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000044": {
+      "order_date": "2024-05-14",
+      "expected_delivery_date": "2024-05-23",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000045": {
+      "order_date": "2024-05-14",
+      "expected_delivery_date": "2024-05-18",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000046": {
+      "order_date": "2024-05-16",
+      "expected_delivery_date": "2024-05-22",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000047": {
+      "order_date": "2024-05-16",
+      "expected_delivery_date": "2024-05-22",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000048": {
+      "order_date": "2024-05-16",
+      "expected_delivery_date": "2024-05-25",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000049": {
+      "order_date": "2024-05-18",
+      "expected_delivery_date": "2024-05-24",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000050": {
+      "order_date": "2024-05-18",
+      "expected_delivery_date": "2024-05-27",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000051": {
+      "order_date": "2024-05-20",
+      "expected_delivery_date": "2024-05-26",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000052": {
+      "order_date": "2024-05-21",
+      "expected_delivery_date": "2024-05-25",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000053": {
+      "order_date": "2024-05-21",
+      "expected_delivery_date": "2024-05-25",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000054": {
+      "order_date": "2024-05-22",
+      "expected_delivery_date": "2024-05-26",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000055": {
+      "order_date": "2024-05-24",
+      "expected_delivery_date": "2024-05-30",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000056": {
+      "order_date": "2024-05-24",
+      "expected_delivery_date": "2024-06-02",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000057": {
+      "order_date": "2024-05-24",
+      "expected_delivery_date": "2024-05-30",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000058": {
+      "order_date": "2024-05-27",
+      "expected_delivery_date": "2024-05-31",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000059": {
+      "order_date": "2024-05-27",
+      "expected_delivery_date": "2024-06-02",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000060": {
+      "order_date": "2024-05-28",
+      "expected_delivery_date": "2024-06-01",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000061": {
+      "order_date": "2024-05-30",
+      "expected_delivery_date": "2024-06-04",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000062": {
+      "order_date": "2024-05-31",
+      "expected_delivery_date": "2024-06-09",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000063": {
+      "order_date": "2024-06-01",
+      "expected_delivery_date": "2024-06-05",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000064": {
+      "order_date": "2024-06-01",
+      "expected_delivery_date": "2024-06-05",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000065": {
+      "order_date": "2024-06-01",
+      "expected_delivery_date": "2024-06-10",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000066": {
+      "order_date": "2024-06-03",
+      "expected_delivery_date": "2024-06-12",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000067": {
+      "order_date": "2024-06-04",
+      "expected_delivery_date": "2024-06-13",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000068": {
+      "order_date": "2024-06-04",
+      "expected_delivery_date": "2024-06-10",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000069": {
+      "order_date": "2024-06-05",
+      "expected_delivery_date": "2024-06-09",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000070": {
+      "order_date": "2024-06-07",
+      "expected_delivery_date": "2024-06-13",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000071": {
+      "order_date": "2024-06-10",
+      "expected_delivery_date": "2024-06-19",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000072": {
+      "order_date": "2024-06-11",
+      "expected_delivery_date": "2024-06-15",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000073": {
+      "order_date": "2024-06-12",
+      "expected_delivery_date": "2024-06-17",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000074": {
+      "order_date": "2024-06-14",
+      "expected_delivery_date": "2024-06-18",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000075": {
+      "order_date": "2024-06-14",
+      "expected_delivery_date": "2024-06-20",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000076": {
+      "order_date": "2024-06-15",
+      "expected_delivery_date": "2024-06-19",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000077": {
+      "order_date": "2024-06-18",
+      "expected_delivery_date": "2024-06-24",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000078": {
+      "order_date": "2024-06-18",
+      "expected_delivery_date": "2024-06-22",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000079": {
+      "order_date": "2024-06-19",
+      "expected_delivery_date": "2024-06-24",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000080": {
+      "order_date": "2024-06-25",
+      "expected_delivery_date": "2024-06-29",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000081": {
+      "order_date": "2024-06-28",
+      "expected_delivery_date": "2024-07-02",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000082": {
+      "order_date": "2024-06-28",
+      "expected_delivery_date": "2024-07-02",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000083": {
+      "order_date": "2024-06-29",
+      "expected_delivery_date": "2024-07-05",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000084": {
+      "order_date": "2024-07-03",
+      "expected_delivery_date": "2024-07-12",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000085": {
+      "order_date": "2024-07-03",
+      "expected_delivery_date": "2024-07-09",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000086": {
+      "order_date": "2024-07-05",
+      "expected_delivery_date": "2024-07-10",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000087": {
+      "order_date": "2024-07-10",
+      "expected_delivery_date": "2024-07-16",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000088": {
+      "order_date": "2024-07-15",
+      "expected_delivery_date": "2024-07-24",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000089": {
+      "order_date": "2024-07-17",
+      "expected_delivery_date": "2024-07-21",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000090": {
+      "order_date": "2024-07-20",
+      "expected_delivery_date": "2024-07-29",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000091": {
+      "order_date": "2024-08-06",
+      "expected_delivery_date": "2024-08-10",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000092": {
+      "order_date": "2024-08-06",
+      "expected_delivery_date": "2024-08-12",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000093": {
+      "order_date": "2024-08-07",
+      "expected_delivery_date": "2024-08-13",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000094": {
+      "order_date": "2024-08-08",
+      "expected_delivery_date": "2024-08-14",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000095": {
+      "order_date": "2024-08-16",
+      "expected_delivery_date": "2024-08-25",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000096": {
+      "order_date": "2024-08-20",
+      "expected_delivery_date": "2024-08-29",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000097": {
+      "order_date": "2024-08-22",
+      "expected_delivery_date": "2024-08-27",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000098": {
+      "order_date": "2024-08-26",
+      "expected_delivery_date": "2024-08-31",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000099": {
+      "order_date": "2024-08-27",
+      "expected_delivery_date": "2024-09-05",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000100": {
+      "order_date": "2024-08-27",
+      "expected_delivery_date": "2024-09-02",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000101": {
+      "order_date": "2024-08-27",
+      "expected_delivery_date": "2024-09-05",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000102": {
+      "order_date": "2024-08-29",
+      "expected_delivery_date": "2024-09-04",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000103": {
+      "order_date": "2024-08-31",
+      "expected_delivery_date": "2024-09-04",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000104": {
+      "order_date": "2024-08-31",
+      "expected_delivery_date": "2024-09-09",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000105": {
+      "order_date": "2024-09-03",
+      "expected_delivery_date": "2024-09-07",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000106": {
+      "order_date": "2024-09-04",
+      "expected_delivery_date": "2024-09-10",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000107": {
+      "order_date": "2024-09-04",
+      "expected_delivery_date": "2024-09-08",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000108": {
+      "order_date": "2024-09-04",
+      "expected_delivery_date": "2024-09-08",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000109": {
+      "order_date": "2024-09-05",
+      "expected_delivery_date": "2024-09-09",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000110": {
+      "order_date": "2024-09-05",
+      "expected_delivery_date": "2024-09-11",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000111": {
+      "order_date": "2024-09-06",
+      "expected_delivery_date": "2024-09-12",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000112": {
+      "order_date": "2024-09-07",
+      "expected_delivery_date": "2024-09-12",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000113": {
+      "order_date": "2024-09-07",
+      "expected_delivery_date": "2024-09-13",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000114": {
+      "order_date": "2024-09-09",
+      "expected_delivery_date": "2024-09-13",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000115": {
+      "order_date": "2024-09-10",
+      "expected_delivery_date": "2024-09-14",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000116": {
+      "order_date": "2024-09-11",
+      "expected_delivery_date": "2024-09-11",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000117": {
+      "order_date": "2024-09-12",
+      "expected_delivery_date": "2024-09-18",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000118": {
+      "order_date": "2024-09-12",
+      "expected_delivery_date": "2024-09-16",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000119": {
+      "order_date": "2024-09-13",
+      "expected_delivery_date": "2024-09-13",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000120": {
+      "order_date": "2024-09-13",
+      "expected_delivery_date": "2024-09-22",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000121": {
+      "order_date": "2024-09-16",
+      "expected_delivery_date": "2024-09-25",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000122": {
+      "order_date": "2024-09-17",
+      "expected_delivery_date": "2024-09-23",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000123": {
+      "order_date": "2024-09-18",
+      "expected_delivery_date": "2024-09-24",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000124": {
+      "order_date": "2024-09-19",
+      "expected_delivery_date": "2024-09-28",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000125": {
+      "order_date": "2024-09-20",
+      "expected_delivery_date": "2024-09-25",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000126": {
+      "order_date": "2024-09-24",
+      "expected_delivery_date": "2024-09-28",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000127": {
+      "order_date": "2024-09-24",
+      "expected_delivery_date": "2024-09-30",
+      "actual_lead_days": 16,
+      "emergency": false
+    },
+    "PO-000128": {
+      "order_date": "2024-10-01",
+      "expected_delivery_date": "2024-10-06",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000129": {
+      "order_date": "2024-10-01",
+      "expected_delivery_date": "2024-10-07",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000130": {
+      "order_date": "2024-10-02",
+      "expected_delivery_date": "2024-10-11",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000131": {
+      "order_date": "2024-10-03",
+      "expected_delivery_date": "2024-10-09",
+      "actual_lead_days": 13,
+      "emergency": false
+    },
+    "PO-000132": {
+      "order_date": "2024-10-03",
+      "expected_delivery_date": "2024-10-07",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000133": {
+      "order_date": "2024-10-04",
+      "expected_delivery_date": "2024-10-10",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000134": {
+      "order_date": "2024-10-04",
+      "expected_delivery_date": "2024-10-08",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000135": {
+      "order_date": "2024-10-09",
+      "expected_delivery_date": "2024-10-09",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000136": {
+      "order_date": "2024-10-09",
+      "expected_delivery_date": "2024-10-18",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000137": {
+      "order_date": "2024-10-10",
+      "expected_delivery_date": "2024-10-19",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000138": {
+      "order_date": "2024-10-10",
+      "expected_delivery_date": "2024-10-16",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000139": {
+      "order_date": "2024-10-12",
+      "expected_delivery_date": "2024-10-16",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000140": {
+      "order_date": "2024-10-12",
+      "expected_delivery_date": "2024-10-18",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000141": {
+      "order_date": "2024-10-15",
+      "expected_delivery_date": "2024-10-24",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000142": {
+      "order_date": "2024-10-15",
+      "expected_delivery_date": "2024-10-19",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000143": {
+      "order_date": "2024-10-18",
+      "expected_delivery_date": "2024-10-24",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000144": {
+      "order_date": "2024-10-21",
+      "expected_delivery_date": "2024-10-25",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000145": {
+      "order_date": "2024-10-21",
+      "expected_delivery_date": "2024-10-27",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000146": {
+      "order_date": "2024-10-23",
+      "expected_delivery_date": "2024-10-29",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000147": {
+      "order_date": "2024-10-23",
+      "expected_delivery_date": "2024-11-01",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000148": {
+      "order_date": "2024-10-24",
+      "expected_delivery_date": "2024-10-30",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000149": {
+      "order_date": "2024-10-24",
+      "expected_delivery_date": "2024-11-02",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000150": {
+      "order_date": "2024-10-24",
+      "expected_delivery_date": "2024-10-28",
+      "actual_lead_days": 1,
+      "emergency": false
+    },
+    "PO-000151": {
+      "order_date": "2024-10-26",
+      "expected_delivery_date": "2024-10-26",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000152": {
+      "order_date": "2024-10-28",
+      "expected_delivery_date": "2024-10-28",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000153": {
+      "order_date": "2024-11-11",
+      "expected_delivery_date": "2024-11-15",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000154": {
+      "order_date": "2024-11-11",
+      "expected_delivery_date": "2024-11-16",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000155": {
+      "order_date": "2024-11-12",
+      "expected_delivery_date": "2024-11-18",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000156": {
+      "order_date": "2024-11-12",
+      "expected_delivery_date": "2024-11-16",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000157": {
+      "order_date": "2024-11-13",
+      "expected_delivery_date": "2024-11-17",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000158": {
+      "order_date": "2024-11-13",
+      "expected_delivery_date": "2024-11-18",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000159": {
+      "order_date": "2024-11-13",
+      "expected_delivery_date": "2024-11-19",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000160": {
+      "order_date": "2024-11-14",
+      "expected_delivery_date": "2024-11-18",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000161": {
+      "order_date": "2024-11-15",
+      "expected_delivery_date": "2024-11-24",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000162": {
+      "order_date": "2024-11-15",
+      "expected_delivery_date": "2024-11-20",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000163": {
+      "order_date": "2024-11-18",
+      "expected_delivery_date": "2024-11-23",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000164": {
+      "order_date": "2024-11-18",
+      "expected_delivery_date": "2024-11-27",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000165": {
+      "order_date": "2024-11-18",
+      "expected_delivery_date": "2024-11-24",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000166": {
+      "order_date": "2024-11-18",
+      "expected_delivery_date": "2024-11-27",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000167": {
+      "order_date": "2024-11-18",
+      "expected_delivery_date": "2024-11-27",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000168": {
+      "order_date": "2024-11-19",
+      "expected_delivery_date": "2024-11-23",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000169": {
+      "order_date": "2024-11-20",
+      "expected_delivery_date": "2024-11-25",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000170": {
+      "order_date": "2024-11-20",
+      "expected_delivery_date": "2024-11-29",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000171": {
+      "order_date": "2024-11-21",
+      "expected_delivery_date": "2024-11-27",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000172": {
+      "order_date": "2024-11-22",
+      "expected_delivery_date": "2024-11-22",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000173": {
+      "order_date": "2024-11-22",
+      "expected_delivery_date": "2024-11-26",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000174": {
+      "order_date": "2024-11-24",
+      "expected_delivery_date": "2024-11-28",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000175": {
+      "order_date": "2024-11-25",
+      "expected_delivery_date": "2024-11-25",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000176": {
+      "order_date": "2024-11-26",
+      "expected_delivery_date": "2024-12-02",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000177": {
+      "order_date": "2024-11-27",
+      "expected_delivery_date": "2024-12-03",
+      "actual_lead_days": 13,
+      "emergency": false
+    },
+    "PO-000178": {
+      "order_date": "2024-12-03",
+      "expected_delivery_date": "2024-12-09",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000179": {
+      "order_date": "2024-12-03",
+      "expected_delivery_date": "2024-12-07",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000180": {
+      "order_date": "2024-12-04",
+      "expected_delivery_date": "2024-12-10",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000181": {
+      "order_date": "2024-12-05",
+      "expected_delivery_date": "2024-12-09",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000182": {
+      "order_date": "2024-12-06",
+      "expected_delivery_date": "2024-12-10",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000183": {
+      "order_date": "2024-12-06",
+      "expected_delivery_date": "2024-12-15",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000184": {
+      "order_date": "2024-12-06",
+      "expected_delivery_date": "2024-12-12",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000185": {
+      "order_date": "2024-12-07",
+      "expected_delivery_date": "2024-12-07",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000186": {
+      "order_date": "2024-12-09",
+      "expected_delivery_date": "2024-12-13",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000187": {
+      "order_date": "2024-12-10",
+      "expected_delivery_date": "2024-12-14",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000188": {
+      "order_date": "2024-12-10",
+      "expected_delivery_date": "2024-12-14",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000189": {
+      "order_date": "2024-12-11",
+      "expected_delivery_date": "2024-12-15",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000190": {
+      "order_date": "2024-12-11",
+      "expected_delivery_date": "2024-12-20",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000191": {
+      "order_date": "2024-12-12",
+      "expected_delivery_date": "2024-12-18",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000192": {
+      "order_date": "2024-12-14",
+      "expected_delivery_date": "2024-12-23",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000193": {
+      "order_date": "2024-12-16",
+      "expected_delivery_date": "2024-12-22",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000194": {
+      "order_date": "2024-12-17",
+      "expected_delivery_date": "2024-12-23",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000195": {
+      "order_date": "2024-12-18",
+      "expected_delivery_date": "2024-12-27",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000196": {
+      "order_date": "2024-12-19",
+      "expected_delivery_date": "2024-12-25",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000197": {
+      "order_date": "2024-12-19",
+      "expected_delivery_date": "2024-12-23",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000198": {
+      "order_date": "2024-12-20",
+      "expected_delivery_date": "2024-12-29",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000199": {
+      "order_date": "2024-12-20",
+      "expected_delivery_date": "2024-12-24",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000200": {
+      "order_date": "2024-12-30",
+      "expected_delivery_date": "2025-01-05",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000201": {
+      "order_date": "2024-12-31",
+      "expected_delivery_date": "2025-01-04",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000202": {
+      "order_date": "2025-01-02",
+      "expected_delivery_date": "2025-01-08",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000203": {
+      "order_date": "2025-01-02",
+      "expected_delivery_date": "2025-01-11",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000204": {
+      "order_date": "2025-01-02",
+      "expected_delivery_date": "2025-01-11",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000205": {
+      "order_date": "2025-01-03",
+      "expected_delivery_date": "2025-01-03",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000206": {
+      "order_date": "2025-01-03",
+      "expected_delivery_date": "2025-01-12",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000207": {
+      "order_date": "2025-01-04",
+      "expected_delivery_date": "2025-01-08",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000208": {
+      "order_date": "2025-01-06",
+      "expected_delivery_date": "2025-01-10",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000209": {
+      "order_date": "2025-01-10",
+      "expected_delivery_date": "2025-01-19",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000210": {
+      "order_date": "2025-01-10",
+      "expected_delivery_date": "2025-01-10",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000211": {
+      "order_date": "2025-01-10",
+      "expected_delivery_date": "2025-01-14",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000212": {
+      "order_date": "2025-01-10",
+      "expected_delivery_date": "2025-01-14",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000213": {
+      "order_date": "2025-01-13",
+      "expected_delivery_date": "2025-01-22",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000214": {
+      "order_date": "2025-01-13",
+      "expected_delivery_date": "2025-01-17",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000215": {
+      "order_date": "2025-01-15",
+      "expected_delivery_date": "2025-01-24",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000216": {
+      "order_date": "2025-01-16",
+      "expected_delivery_date": "2025-01-22",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000217": {
+      "order_date": "2025-01-18",
+      "expected_delivery_date": "2025-01-24",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000218": {
+      "order_date": "2025-01-18",
+      "expected_delivery_date": "2025-01-22",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000219": {
+      "order_date": "2025-01-20",
+      "expected_delivery_date": "2025-01-20",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000220": {
+      "order_date": "2025-01-20",
+      "expected_delivery_date": "2025-01-26",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000221": {
+      "order_date": "2025-01-21",
+      "expected_delivery_date": "2025-01-27",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000222": {
+      "order_date": "2025-01-21",
+      "expected_delivery_date": "2025-01-21",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000223": {
+      "order_date": "2025-01-26",
+      "expected_delivery_date": "2025-02-04",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000224": {
+      "order_date": "2025-01-29",
+      "expected_delivery_date": "2025-02-03",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000225": {
+      "order_date": "2025-01-29",
+      "expected_delivery_date": "2025-02-07",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000226": {
+      "order_date": "2025-01-30",
+      "expected_delivery_date": "2025-02-05",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000227": {
+      "order_date": "2025-01-30",
+      "expected_delivery_date": "2025-02-08",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000228": {
+      "order_date": "2025-02-04",
+      "expected_delivery_date": "2025-02-08",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000229": {
+      "order_date": "2025-02-06",
+      "expected_delivery_date": "2025-02-12",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000230": {
+      "order_date": "2025-02-06",
+      "expected_delivery_date": "2025-02-12",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000231": {
+      "order_date": "2025-02-06",
+      "expected_delivery_date": "2025-02-10",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000232": {
+      "order_date": "2025-02-07",
+      "expected_delivery_date": "2025-02-16",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000233": {
+      "order_date": "2025-02-07",
+      "expected_delivery_date": "2025-02-07",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000234": {
+      "order_date": "2025-02-07",
+      "expected_delivery_date": "2025-02-13",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000235": {
+      "order_date": "2025-02-08",
+      "expected_delivery_date": "2025-02-14",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000236": {
+      "order_date": "2025-02-08",
+      "expected_delivery_date": "2025-02-12",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000237": {
+      "order_date": "2025-02-08",
+      "expected_delivery_date": "2025-02-12",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000238": {
+      "order_date": "2025-02-12",
+      "expected_delivery_date": "2025-02-18",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000239": {
+      "order_date": "2025-02-13",
+      "expected_delivery_date": "2025-02-19",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000240": {
+      "order_date": "2025-02-13",
+      "expected_delivery_date": "2025-02-18",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000241": {
+      "order_date": "2025-02-13",
+      "expected_delivery_date": "2025-02-13",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000242": {
+      "order_date": "2025-02-13",
+      "expected_delivery_date": "2025-02-22",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000243": {
+      "order_date": "2025-02-14",
+      "expected_delivery_date": "2025-02-18",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000244": {
+      "order_date": "2025-02-14",
+      "expected_delivery_date": "2025-02-23",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000245": {
+      "order_date": "2025-02-17",
+      "expected_delivery_date": "2025-02-21",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000246": {
+      "order_date": "2025-02-18",
+      "expected_delivery_date": "2025-02-22",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000247": {
+      "order_date": "2025-02-18",
+      "expected_delivery_date": "2025-02-22",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000248": {
+      "order_date": "2025-02-19",
+      "expected_delivery_date": "2025-02-23",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000249": {
+      "order_date": "2025-02-20",
+      "expected_delivery_date": "2025-02-26",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000250": {
+      "order_date": "2025-02-21",
+      "expected_delivery_date": "2025-03-02",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000251": {
+      "order_date": "2025-02-22",
+      "expected_delivery_date": "2025-02-22",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000252": {
+      "order_date": "2025-02-22",
+      "expected_delivery_date": "2025-03-03",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000253": {
+      "order_date": "2025-02-23",
+      "expected_delivery_date": "2025-03-01",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000254": {
+      "order_date": "2025-02-25",
+      "expected_delivery_date": "2025-03-03",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000255": {
+      "order_date": "2025-02-25",
+      "expected_delivery_date": "2025-03-06",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000256": {
+      "order_date": "2025-02-25",
+      "expected_delivery_date": "2025-03-01",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000257": {
+      "order_date": "2025-02-25",
+      "expected_delivery_date": "2025-03-06",
+      "actual_lead_days": 13,
+      "emergency": false
+    },
+    "PO-000258": {
+      "order_date": "2025-02-27",
+      "expected_delivery_date": "2025-03-03",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000259": {
+      "order_date": "2025-03-03",
+      "expected_delivery_date": "2025-03-03",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000260": {
+      "order_date": "2025-03-03",
+      "expected_delivery_date": "2025-03-09",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000261": {
+      "order_date": "2025-03-03",
+      "expected_delivery_date": "2025-03-12",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000262": {
+      "order_date": "2025-03-03",
+      "expected_delivery_date": "2025-03-03",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000263": {
+      "order_date": "2025-03-04",
+      "expected_delivery_date": "2025-03-13",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000264": {
+      "order_date": "2025-03-04",
+      "expected_delivery_date": "2025-03-09",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000265": {
+      "order_date": "2025-03-05",
+      "expected_delivery_date": "2025-03-09",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000266": {
+      "order_date": "2025-03-07",
+      "expected_delivery_date": "2025-03-16",
+      "actual_lead_days": 14,
+      "emergency": false
+    },
+    "PO-000267": {
+      "order_date": "2025-03-08",
+      "expected_delivery_date": "2025-03-12",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000268": {
+      "order_date": "2025-03-08",
+      "expected_delivery_date": "2025-03-17",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000269": {
+      "order_date": "2025-03-10",
+      "expected_delivery_date": "2025-03-16",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000270": {
+      "order_date": "2025-03-18",
+      "expected_delivery_date": "2025-03-24",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000271": {
+      "order_date": "2025-03-19",
+      "expected_delivery_date": "2025-03-23",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000272": {
+      "order_date": "2025-03-20",
+      "expected_delivery_date": "2025-03-26",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000273": {
+      "order_date": "2025-03-20",
+      "expected_delivery_date": "2025-03-24",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000274": {
+      "order_date": "2025-03-21",
+      "expected_delivery_date": "2025-03-30",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000275": {
+      "order_date": "2025-03-22",
+      "expected_delivery_date": "2025-03-28",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000276": {
+      "order_date": "2025-03-22",
+      "expected_delivery_date": "2025-03-26",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000277": {
+      "order_date": "2025-03-25",
+      "expected_delivery_date": "2025-03-31",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000278": {
+      "order_date": "2025-03-26",
+      "expected_delivery_date": "2025-03-26",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000279": {
+      "order_date": "2025-03-27",
+      "expected_delivery_date": "2025-03-27",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000280": {
+      "order_date": "2025-03-28",
+      "expected_delivery_date": "2025-04-01",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000281": {
+      "order_date": "2025-03-28",
+      "expected_delivery_date": "2025-03-28",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000282": {
+      "order_date": "2025-03-29",
+      "expected_delivery_date": "2025-04-02",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000283": {
+      "order_date": "2025-03-29",
+      "expected_delivery_date": "2025-04-04",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000284": {
+      "order_date": "2025-03-31",
+      "expected_delivery_date": "2025-04-06",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000285": {
+      "order_date": "2025-03-31",
+      "expected_delivery_date": "2025-04-09",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000286": {
+      "order_date": "2025-04-01",
+      "expected_delivery_date": "2025-04-10",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000287": {
+      "order_date": "2025-04-02",
+      "expected_delivery_date": "2025-04-11",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000288": {
+      "order_date": "2025-04-03",
+      "expected_delivery_date": "2025-04-09",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000289": {
+      "order_date": "2025-04-04",
+      "expected_delivery_date": "2025-04-08",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000290": {
+      "order_date": "2025-04-07",
+      "expected_delivery_date": "2025-04-12",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000291": {
+      "order_date": "2025-04-08",
+      "expected_delivery_date": "2025-04-12",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000292": {
+      "order_date": "2025-04-08",
+      "expected_delivery_date": "2025-04-17",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000293": {
+      "order_date": "2025-04-09",
+      "expected_delivery_date": "2025-04-15",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000294": {
+      "order_date": "2025-04-09",
+      "expected_delivery_date": "2025-04-13",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000295": {
+      "order_date": "2025-04-10",
+      "expected_delivery_date": "2025-04-10",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000296": {
+      "order_date": "2025-04-10",
+      "expected_delivery_date": "2025-04-19",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000297": {
+      "order_date": "2025-04-10",
+      "expected_delivery_date": "2025-04-14",
+      "actual_lead_days": 1,
+      "emergency": false
+    },
+    "PO-000298": {
+      "order_date": "2025-04-12",
+      "expected_delivery_date": "2025-04-16",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000299": {
+      "order_date": "2025-04-14",
+      "expected_delivery_date": "2025-04-20",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000300": {
+      "order_date": "2025-04-15",
+      "expected_delivery_date": "2025-04-19",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000301": {
+      "order_date": "2025-04-16",
+      "expected_delivery_date": "2025-04-21",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000302": {
+      "order_date": "2025-04-17",
+      "expected_delivery_date": "2025-04-22",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000303": {
+      "order_date": "2025-04-17",
+      "expected_delivery_date": "2025-04-26",
+      "actual_lead_days": 14,
+      "emergency": false
+    },
+    "PO-000304": {
+      "order_date": "2025-04-17",
+      "expected_delivery_date": "2025-04-21",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000305": {
+      "order_date": "2025-04-18",
+      "expected_delivery_date": "2025-04-24",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000306": {
+      "order_date": "2025-04-19",
+      "expected_delivery_date": "2025-04-28",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000307": {
+      "order_date": "2025-04-20",
+      "expected_delivery_date": "2025-04-20",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000308": {
+      "order_date": "2025-04-21",
+      "expected_delivery_date": "2025-04-27",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000309": {
+      "order_date": "2025-04-22",
+      "expected_delivery_date": "2025-04-26",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000310": {
+      "order_date": "2025-04-25",
+      "expected_delivery_date": "2025-04-25",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000311": {
+      "order_date": "2025-04-25",
+      "expected_delivery_date": "2025-04-29",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000312": {
+      "order_date": "2025-04-25",
+      "expected_delivery_date": "2025-04-29",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000313": {
+      "order_date": "2025-04-26",
+      "expected_delivery_date": "2025-05-05",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000314": {
+      "order_date": "2025-04-28",
+      "expected_delivery_date": "2025-05-02",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000315": {
+      "order_date": "2025-04-29",
+      "expected_delivery_date": "2025-05-08",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000316": {
+      "order_date": "2025-04-29",
+      "expected_delivery_date": "2025-05-03",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000317": {
+      "order_date": "2025-04-29",
+      "expected_delivery_date": "2025-05-05",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000318": {
+      "order_date": "2025-05-01",
+      "expected_delivery_date": "2025-05-07",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000319": {
+      "order_date": "2025-05-03",
+      "expected_delivery_date": "2025-05-09",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000320": {
+      "order_date": "2025-05-05",
+      "expected_delivery_date": "2025-05-11",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000321": {
+      "order_date": "2025-05-07",
+      "expected_delivery_date": "2025-05-12",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000322": {
+      "order_date": "2025-05-08",
+      "expected_delivery_date": "2025-05-13",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000323": {
+      "order_date": "2025-05-09",
+      "expected_delivery_date": "2025-05-18",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000324": {
+      "order_date": "2025-05-12",
+      "expected_delivery_date": "2025-05-21",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000325": {
+      "order_date": "2025-05-13",
+      "expected_delivery_date": "2025-05-17",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000326": {
+      "order_date": "2025-05-13",
+      "expected_delivery_date": "2025-05-17",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000327": {
+      "order_date": "2025-05-16",
+      "expected_delivery_date": "2025-05-20",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000328": {
+      "order_date": "2025-05-16",
+      "expected_delivery_date": "2025-05-20",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000329": {
+      "order_date": "2025-05-17",
+      "expected_delivery_date": "2025-05-23",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000330": {
+      "order_date": "2025-05-19",
+      "expected_delivery_date": "2025-05-24",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000331": {
+      "order_date": "2025-05-19",
+      "expected_delivery_date": "2025-05-28",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000332": {
+      "order_date": "2025-05-20",
+      "expected_delivery_date": "2025-05-26",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000333": {
+      "order_date": "2025-05-20",
+      "expected_delivery_date": "2025-05-20",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000334": {
+      "order_date": "2025-05-20",
+      "expected_delivery_date": "2025-05-29",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000335": {
+      "order_date": "2025-05-21",
+      "expected_delivery_date": "2025-05-25",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000336": {
+      "order_date": "2025-05-21",
+      "expected_delivery_date": "2025-05-27",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000337": {
+      "order_date": "2025-05-22",
+      "expected_delivery_date": "2025-05-27",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000338": {
+      "order_date": "2025-05-24",
+      "expected_delivery_date": "2025-05-28",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000339": {
+      "order_date": "2025-05-24",
+      "expected_delivery_date": "2025-05-24",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000340": {
+      "order_date": "2025-05-26",
+      "expected_delivery_date": "2025-06-01",
+      "actual_lead_days": 1,
+      "emergency": false
+    },
+    "PO-000341": {
+      "order_date": "2025-05-27",
+      "expected_delivery_date": "2025-06-02",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000342": {
+      "order_date": "2025-05-27",
+      "expected_delivery_date": "2025-06-01",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000343": {
+      "order_date": "2025-05-28",
+      "expected_delivery_date": "2025-06-01",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000344": {
+      "order_date": "2025-06-01",
+      "expected_delivery_date": "2025-06-01",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000345": {
+      "order_date": "2025-06-03",
+      "expected_delivery_date": "2025-06-09",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000346": {
+      "order_date": "2025-06-03",
+      "expected_delivery_date": "2025-06-09",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000347": {
+      "order_date": "2025-06-05",
+      "expected_delivery_date": "2025-06-14",
+      "actual_lead_days": 17,
+      "emergency": false
+    },
+    "PO-000348": {
+      "order_date": "2025-06-07",
+      "expected_delivery_date": "2025-06-13",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000349": {
+      "order_date": "2025-06-09",
+      "expected_delivery_date": "2025-06-18",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000350": {
+      "order_date": "2025-06-10",
+      "expected_delivery_date": "2025-06-14",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000351": {
+      "order_date": "2025-06-12",
+      "expected_delivery_date": "2025-06-18",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000352": {
+      "order_date": "2025-06-12",
+      "expected_delivery_date": "2025-06-16",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000353": {
+      "order_date": "2025-06-17",
+      "expected_delivery_date": "2025-06-22",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000354": {
+      "order_date": "2025-06-18",
+      "expected_delivery_date": "2025-06-27",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000355": {
+      "order_date": "2025-06-20",
+      "expected_delivery_date": "2025-06-26",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000356": {
+      "order_date": "2025-06-21",
+      "expected_delivery_date": "2025-06-30",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000357": {
+      "order_date": "2025-06-21",
+      "expected_delivery_date": "2025-06-25",
+      "actual_lead_days": 1,
+      "emergency": false
+    },
+    "PO-000358": {
+      "order_date": "2025-06-21",
+      "expected_delivery_date": "2025-06-21",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000359": {
+      "order_date": "2025-06-23",
+      "expected_delivery_date": "2025-06-29",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000360": {
+      "order_date": "2025-06-24",
+      "expected_delivery_date": "2025-06-30",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000361": {
+      "order_date": "2025-06-27",
+      "expected_delivery_date": "2025-07-01",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000362": {
+      "order_date": "2025-06-28",
+      "expected_delivery_date": "2025-07-04",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000363": {
+      "order_date": "2025-07-11",
+      "expected_delivery_date": "2025-07-15",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000364": {
+      "order_date": "2025-07-12",
+      "expected_delivery_date": "2025-07-21",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000365": {
+      "order_date": "2025-07-21",
+      "expected_delivery_date": "2025-07-26",
+      "actual_lead_days": 14,
+      "emergency": false
+    },
+    "PO-000366": {
+      "order_date": "2025-07-26",
+      "expected_delivery_date": "2025-08-04",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000367": {
+      "order_date": "2025-08-03",
+      "expected_delivery_date": "2025-08-09",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000368": {
+      "order_date": "2025-08-06",
+      "expected_delivery_date": "2025-08-10",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000369": {
+      "order_date": "2025-08-09",
+      "expected_delivery_date": "2025-08-15",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000370": {
+      "order_date": "2025-08-15",
+      "expected_delivery_date": "2025-08-20",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000371": {
+      "order_date": "2025-08-21",
+      "expected_delivery_date": "2025-08-30",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000372": {
+      "order_date": "2025-08-21",
+      "expected_delivery_date": "2025-08-27",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000373": {
+      "order_date": "2025-08-25",
+      "expected_delivery_date": "2025-08-29",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000374": {
+      "order_date": "2025-08-26",
+      "expected_delivery_date": "2025-09-01",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000375": {
+      "order_date": "2025-08-29",
+      "expected_delivery_date": "2025-09-04",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000376": {
+      "order_date": "2025-09-01",
+      "expected_delivery_date": "2025-09-10",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000377": {
+      "order_date": "2025-09-02",
+      "expected_delivery_date": "2025-09-06",
+      "actual_lead_days": 1,
+      "emergency": false
+    },
+    "PO-000378": {
+      "order_date": "2025-09-05",
+      "expected_delivery_date": "2025-09-09",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000379": {
+      "order_date": "2025-09-05",
+      "expected_delivery_date": "2025-09-09",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000380": {
+      "order_date": "2025-09-05",
+      "expected_delivery_date": "2025-09-10",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000381": {
+      "order_date": "2025-09-06",
+      "expected_delivery_date": "2025-09-12",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000382": {
+      "order_date": "2025-09-09",
+      "expected_delivery_date": "2025-09-15",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000383": {
+      "order_date": "2025-09-09",
+      "expected_delivery_date": "2025-09-18",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000384": {
+      "order_date": "2025-09-12",
+      "expected_delivery_date": "2025-09-18",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000385": {
+      "order_date": "2025-09-13",
+      "expected_delivery_date": "2025-09-17",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000386": {
+      "order_date": "2025-09-13",
+      "expected_delivery_date": "2025-09-19",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000387": {
+      "order_date": "2025-09-13",
+      "expected_delivery_date": "2025-09-17",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000388": {
+      "order_date": "2025-09-14",
+      "expected_delivery_date": "2025-09-23",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000389": {
+      "order_date": "2025-09-16",
+      "expected_delivery_date": "2025-09-25",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000390": {
+      "order_date": "2025-09-16",
+      "expected_delivery_date": "2025-09-20",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000391": {
+      "order_date": "2025-09-17",
+      "expected_delivery_date": "2025-09-17",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000392": {
+      "order_date": "2025-09-17",
+      "expected_delivery_date": "2025-09-26",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000393": {
+      "order_date": "2025-09-17",
+      "expected_delivery_date": "2025-09-21",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000394": {
+      "order_date": "2025-09-19",
+      "expected_delivery_date": "2025-09-23",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000395": {
+      "order_date": "2025-09-20",
+      "expected_delivery_date": "2025-09-24",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000396": {
+      "order_date": "2025-09-20",
+      "expected_delivery_date": "2025-09-29",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000397": {
+      "order_date": "2025-09-20",
+      "expected_delivery_date": "2025-09-20",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000398": {
+      "order_date": "2025-09-24",
+      "expected_delivery_date": "2025-10-03",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000399": {
+      "order_date": "2025-09-25",
+      "expected_delivery_date": "2025-09-25",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000400": {
+      "order_date": "2025-09-26",
+      "expected_delivery_date": "2025-10-05",
+      "actual_lead_days": 14,
+      "emergency": false
+    },
+    "PO-000401": {
+      "order_date": "2025-09-27",
+      "expected_delivery_date": "2025-10-03",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000402": {
+      "order_date": "2025-09-29",
+      "expected_delivery_date": "2025-10-05",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000403": {
+      "order_date": "2025-09-29",
+      "expected_delivery_date": "2025-10-05",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000404": {
+      "order_date": "2025-10-01",
+      "expected_delivery_date": "2025-10-07",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000405": {
+      "order_date": "2025-10-02",
+      "expected_delivery_date": "2025-10-11",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000406": {
+      "order_date": "2025-10-03",
+      "expected_delivery_date": "2025-10-03",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000407": {
+      "order_date": "2025-10-04",
+      "expected_delivery_date": "2025-10-08",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000408": {
+      "order_date": "2025-10-06",
+      "expected_delivery_date": "2025-10-06",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000409": {
+      "order_date": "2025-10-06",
+      "expected_delivery_date": "2025-10-15",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000410": {
+      "order_date": "2025-10-06",
+      "expected_delivery_date": "2025-10-10",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000411": {
+      "order_date": "2025-10-07",
+      "expected_delivery_date": "2025-10-13",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000412": {
+      "order_date": "2025-10-10",
+      "expected_delivery_date": "2025-10-14",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000413": {
+      "order_date": "2025-10-13",
+      "expected_delivery_date": "2025-10-19",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000414": {
+      "order_date": "2025-10-13",
+      "expected_delivery_date": "2025-10-19",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000415": {
+      "order_date": "2025-10-13",
+      "expected_delivery_date": "2025-10-17",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000416": {
+      "order_date": "2025-10-13",
+      "expected_delivery_date": "2025-10-19",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000417": {
+      "order_date": "2025-10-14",
+      "expected_delivery_date": "2025-10-20",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000418": {
+      "order_date": "2025-10-15",
+      "expected_delivery_date": "2025-10-19",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000419": {
+      "order_date": "2025-10-15",
+      "expected_delivery_date": "2025-10-19",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000420": {
+      "order_date": "2025-10-16",
+      "expected_delivery_date": "2025-10-22",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000421": {
+      "order_date": "2025-10-16",
+      "expected_delivery_date": "2025-10-20",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000422": {
+      "order_date": "2025-10-17",
+      "expected_delivery_date": "2025-10-26",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000423": {
+      "order_date": "2025-10-17",
+      "expected_delivery_date": "2025-10-17",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000424": {
+      "order_date": "2025-10-18",
+      "expected_delivery_date": "2025-10-18",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000425": {
+      "order_date": "2025-10-18",
+      "expected_delivery_date": "2025-10-22",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000426": {
+      "order_date": "2025-10-19",
+      "expected_delivery_date": "2025-10-19",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000427": {
+      "order_date": "2025-10-20",
+      "expected_delivery_date": "2025-10-24",
+      "actual_lead_days": 1,
+      "emergency": false
+    },
+    "PO-000428": {
+      "order_date": "2025-10-21",
+      "expected_delivery_date": "2025-10-27",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000429": {
+      "order_date": "2025-10-23",
+      "expected_delivery_date": "2025-10-29",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000430": {
+      "order_date": "2025-10-23",
+      "expected_delivery_date": "2025-11-01",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000431": {
+      "order_date": "2025-10-24",
+      "expected_delivery_date": "2025-11-02",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000432": {
+      "order_date": "2025-10-24",
+      "expected_delivery_date": "2025-10-28",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000433": {
+      "order_date": "2025-10-25",
+      "expected_delivery_date": "2025-10-30",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000434": {
+      "order_date": "2025-10-27",
+      "expected_delivery_date": "2025-11-01",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000435": {
+      "order_date": "2025-10-28",
+      "expected_delivery_date": "2025-11-03",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000436": {
+      "order_date": "2025-10-30",
+      "expected_delivery_date": "2025-11-08",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000437": {
+      "order_date": "2025-10-31",
+      "expected_delivery_date": "2025-11-09",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000438": {
+      "order_date": "2025-11-10",
+      "expected_delivery_date": "2025-11-19",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000439": {
+      "order_date": "2025-11-10",
+      "expected_delivery_date": "2025-11-19",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000440": {
+      "order_date": "2025-11-11",
+      "expected_delivery_date": "2025-11-20",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000441": {
+      "order_date": "2025-11-11",
+      "expected_delivery_date": "2025-11-15",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000442": {
+      "order_date": "2025-11-11",
+      "expected_delivery_date": "2025-11-15",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000443": {
+      "order_date": "2025-11-12",
+      "expected_delivery_date": "2025-11-16",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000444": {
+      "order_date": "2025-11-12",
+      "expected_delivery_date": "2025-11-16",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000445": {
+      "order_date": "2025-11-13",
+      "expected_delivery_date": "2025-11-22",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000446": {
+      "order_date": "2025-11-13",
+      "expected_delivery_date": "2025-11-17",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000447": {
+      "order_date": "2025-11-17",
+      "expected_delivery_date": "2025-11-23",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000448": {
+      "order_date": "2025-11-17",
+      "expected_delivery_date": "2025-11-22",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000449": {
+      "order_date": "2025-11-17",
+      "expected_delivery_date": "2025-11-23",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000450": {
+      "order_date": "2025-11-18",
+      "expected_delivery_date": "2025-11-24",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000451": {
+      "order_date": "2025-11-18",
+      "expected_delivery_date": "2025-11-24",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000452": {
+      "order_date": "2025-11-18",
+      "expected_delivery_date": "2025-11-22",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000453": {
+      "order_date": "2025-11-19",
+      "expected_delivery_date": "2025-11-25",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000454": {
+      "order_date": "2025-11-20",
+      "expected_delivery_date": "2025-11-29",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000455": {
+      "order_date": "2025-11-21",
+      "expected_delivery_date": "2025-11-21",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000456": {
+      "order_date": "2025-11-21",
+      "expected_delivery_date": "2025-11-21",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000457": {
+      "order_date": "2025-11-21",
+      "expected_delivery_date": "2025-11-25",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000458": {
+      "order_date": "2025-11-24",
+      "expected_delivery_date": "2025-11-28",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000459": {
+      "order_date": "2025-11-25",
+      "expected_delivery_date": "2025-11-25",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000460": {
+      "order_date": "2025-11-26",
+      "expected_delivery_date": "2025-12-05",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000461": {
+      "order_date": "2025-11-27",
+      "expected_delivery_date": "2025-12-03",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000462": {
+      "order_date": "2025-11-27",
+      "expected_delivery_date": "2025-12-03",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000463": {
+      "order_date": "2025-11-28",
+      "expected_delivery_date": "2025-12-07",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000464": {
+      "order_date": "2025-11-29",
+      "expected_delivery_date": "2025-12-03",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000465": {
+      "order_date": "2025-11-29",
+      "expected_delivery_date": "2025-12-03",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000466": {
+      "order_date": "2025-12-01",
+      "expected_delivery_date": "2025-12-10",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000467": {
+      "order_date": "2025-12-02",
+      "expected_delivery_date": "2025-12-08",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000468": {
+      "order_date": "2025-12-03",
+      "expected_delivery_date": "2025-12-09",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000469": {
+      "order_date": "2025-12-05",
+      "expected_delivery_date": "2025-12-09",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000470": {
+      "order_date": "2025-12-06",
+      "expected_delivery_date": "2025-12-10",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000471": {
+      "order_date": "2025-12-06",
+      "expected_delivery_date": "2025-12-11",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000472": {
+      "order_date": "2025-12-09",
+      "expected_delivery_date": "2025-12-18",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000473": {
+      "order_date": "2025-12-09",
+      "expected_delivery_date": "2025-12-15",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000474": {
+      "order_date": "2025-12-10",
+      "expected_delivery_date": "2025-12-14",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000475": {
+      "order_date": "2025-12-10",
+      "expected_delivery_date": "2025-12-19",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000476": {
+      "order_date": "2025-12-12",
+      "expected_delivery_date": "2025-12-21",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000477": {
+      "order_date": "2025-12-13",
+      "expected_delivery_date": "2025-12-19",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000478": {
+      "order_date": "2025-12-15",
+      "expected_delivery_date": "2025-12-24",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000479": {
+      "order_date": "2025-12-17",
+      "expected_delivery_date": "2025-12-23",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000480": {
+      "order_date": "2025-12-17",
+      "expected_delivery_date": "2025-12-21",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000481": {
+      "order_date": "2025-12-19",
+      "expected_delivery_date": "2025-12-25",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000482": {
+      "order_date": "2025-12-20",
+      "expected_delivery_date": "2025-12-29",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000483": {
+      "order_date": "2025-12-22",
+      "expected_delivery_date": "2025-12-28",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000484": {
+      "order_date": "2025-12-22",
+      "expected_delivery_date": "2025-12-26",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000485": {
+      "order_date": "2025-12-23",
+      "expected_delivery_date": "2025-12-27",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000486": {
+      "order_date": "2025-12-25",
+      "expected_delivery_date": "2026-01-03",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000487": {
+      "order_date": "2025-12-26",
+      "expected_delivery_date": "2026-01-01",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000488": {
+      "order_date": "2025-12-27",
+      "expected_delivery_date": "2025-12-31",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000489": {
+      "order_date": "2025-12-29",
+      "expected_delivery_date": "2026-01-02",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000490": {
+      "order_date": "2025-12-30",
+      "expected_delivery_date": "2026-01-05",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000491": {
+      "order_date": "2025-12-30",
+      "expected_delivery_date": "2026-01-08",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000492": {
+      "order_date": "2025-12-30",
+      "expected_delivery_date": "2026-01-05",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000493": {
+      "order_date": "2025-12-31",
+      "expected_delivery_date": "2026-01-09",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000494": {
+      "order_date": "2025-12-31",
+      "expected_delivery_date": "2026-01-09",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000495": {
+      "order_date": "2025-12-31",
+      "expected_delivery_date": "2026-01-04",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000496": {
+      "order_date": "2026-01-02",
+      "expected_delivery_date": "2026-01-08",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000497": {
+      "order_date": "2026-01-02",
+      "expected_delivery_date": "2026-01-06",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000498": {
+      "order_date": "2026-01-02",
+      "expected_delivery_date": "2026-01-02",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000499": {
+      "order_date": "2026-01-06",
+      "expected_delivery_date": "2026-01-10",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000500": {
+      "order_date": "2026-01-07",
+      "expected_delivery_date": "2026-01-11",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000501": {
+      "order_date": "2026-01-08",
+      "expected_delivery_date": "2026-01-08",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000502": {
+      "order_date": "2026-01-12",
+      "expected_delivery_date": "2026-01-21",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000503": {
+      "order_date": "2026-01-12",
+      "expected_delivery_date": "2026-01-18",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000504": {
+      "order_date": "2026-01-13",
+      "expected_delivery_date": "2026-01-18",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000505": {
+      "order_date": "2026-01-14",
+      "expected_delivery_date": "2026-01-19",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000506": {
+      "order_date": "2026-01-14",
+      "expected_delivery_date": "2026-01-19",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000507": {
+      "order_date": "2026-01-14",
+      "expected_delivery_date": "2026-01-23",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000508": {
+      "order_date": "2026-01-16",
+      "expected_delivery_date": "2026-01-22",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000509": {
+      "order_date": "2026-01-17",
+      "expected_delivery_date": "2026-01-26",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000510": {
+      "order_date": "2026-01-19",
+      "expected_delivery_date": "2026-01-23",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000511": {
+      "order_date": "2026-01-20",
+      "expected_delivery_date": "2026-01-24",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000512": {
+      "order_date": "2026-01-21",
+      "expected_delivery_date": "2026-01-27",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000513": {
+      "order_date": "2026-01-22",
+      "expected_delivery_date": "2026-01-28",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000514": {
+      "order_date": "2026-01-24",
+      "expected_delivery_date": "2026-02-02",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000515": {
+      "order_date": "2026-01-26",
+      "expected_delivery_date": "2026-02-01",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000516": {
+      "order_date": "2026-01-27",
+      "expected_delivery_date": "2026-02-05",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000517": {
+      "order_date": "2026-01-30",
+      "expected_delivery_date": "2026-02-08",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000518": {
+      "order_date": "2026-01-31",
+      "expected_delivery_date": "2026-02-06",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000519": {
+      "order_date": "2026-01-31",
+      "expected_delivery_date": "2026-02-04",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000520": {
+      "order_date": "2026-01-31",
+      "expected_delivery_date": "2026-02-06",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000521": {
+      "order_date": "2026-02-02",
+      "expected_delivery_date": "2026-02-07",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000522": {
+      "order_date": "2026-02-02",
+      "expected_delivery_date": "2026-02-06",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000523": {
+      "order_date": "2026-02-06",
+      "expected_delivery_date": "2026-02-12",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000524": {
+      "order_date": "2026-02-06",
+      "expected_delivery_date": "2026-02-12",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000525": {
+      "order_date": "2026-02-07",
+      "expected_delivery_date": "2026-02-07",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000526": {
+      "order_date": "2026-02-09",
+      "expected_delivery_date": "2026-02-15",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000527": {
+      "order_date": "2026-02-11",
+      "expected_delivery_date": "2026-02-20",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000528": {
+      "order_date": "2026-02-11",
+      "expected_delivery_date": "2026-02-20",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000529": {
+      "order_date": "2026-02-12",
+      "expected_delivery_date": "2026-02-16",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000530": {
+      "order_date": "2026-02-14",
+      "expected_delivery_date": "2026-02-19",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000531": {
+      "order_date": "2026-02-14",
+      "expected_delivery_date": "2026-02-18",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000532": {
+      "order_date": "2026-02-16",
+      "expected_delivery_date": "2026-02-22",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000533": {
+      "order_date": "2026-02-17",
+      "expected_delivery_date": "2026-02-21",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000534": {
+      "order_date": "2026-02-20",
+      "expected_delivery_date": "2026-02-26",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000535": {
+      "order_date": "2026-02-20",
+      "expected_delivery_date": "2026-02-24",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000536": {
+      "order_date": "2026-02-21",
+      "expected_delivery_date": "2026-02-25",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000537": {
+      "order_date": "2026-02-24",
+      "expected_delivery_date": "2026-03-05",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000538": {
+      "order_date": "2026-02-24",
+      "expected_delivery_date": "2026-03-02",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000539": {
+      "order_date": "2026-02-25",
+      "expected_delivery_date": "2026-03-03",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000540": {
+      "order_date": "2026-02-26",
+      "expected_delivery_date": "2026-03-04",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000541": {
+      "order_date": "2026-02-27",
+      "expected_delivery_date": "2026-03-03",
+      "actual_lead_days": 1,
+      "emergency": false
+    },
+    "PO-000542": {
+      "order_date": "2026-02-28",
+      "expected_delivery_date": "2026-03-09",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000543": {
+      "order_date": "2026-03-01",
+      "expected_delivery_date": "2026-03-07",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000544": {
+      "order_date": "2026-03-02",
+      "expected_delivery_date": "2026-03-07",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000545": {
+      "order_date": "2026-03-02",
+      "expected_delivery_date": "2026-03-08",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000546": {
+      "order_date": "2026-03-03",
+      "expected_delivery_date": "2026-03-12",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000547": {
+      "order_date": "2026-03-04",
+      "expected_delivery_date": "2026-03-13",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000548": {
+      "order_date": "2026-03-05",
+      "expected_delivery_date": "2026-03-14",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000549": {
+      "order_date": "2026-03-05",
+      "expected_delivery_date": "2026-03-11",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000550": {
+      "order_date": "2026-03-06",
+      "expected_delivery_date": "2026-03-06",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000551": {
+      "order_date": "2026-03-07",
+      "expected_delivery_date": "2026-03-13",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000552": {
+      "order_date": "2026-03-09",
+      "expected_delivery_date": "2026-03-13",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000553": {
+      "order_date": "2026-03-09",
+      "expected_delivery_date": "2026-03-13",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000554": {
+      "order_date": "2026-03-11",
+      "expected_delivery_date": "2026-03-17",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000555": {
+      "order_date": "2026-03-11",
+      "expected_delivery_date": "2026-03-20",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000556": {
+      "order_date": "2026-03-16",
+      "expected_delivery_date": "2026-03-20",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000557": {
+      "order_date": "2026-03-21",
+      "expected_delivery_date": "2026-03-25",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000558": {
+      "order_date": "2026-03-21",
+      "expected_delivery_date": "2026-03-25",
+      "actual_lead_days": 1,
+      "emergency": false
+    },
+    "PO-000559": {
+      "order_date": "2026-03-23",
+      "expected_delivery_date": "2026-04-01",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000560": {
+      "order_date": "2026-03-23",
+      "expected_delivery_date": "2026-03-28",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000561": {
+      "order_date": "2026-03-24",
+      "expected_delivery_date": "2026-04-02",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000562": {
+      "order_date": "2026-03-24",
+      "expected_delivery_date": "2026-03-30",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000563": {
+      "order_date": "2026-03-26",
+      "expected_delivery_date": "2026-03-30",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000564": {
+      "order_date": "2026-03-27",
+      "expected_delivery_date": "2026-04-02",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000565": {
+      "order_date": "2026-03-28",
+      "expected_delivery_date": "2026-04-06",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000566": {
+      "order_date": "2026-03-28",
+      "expected_delivery_date": "2026-04-03",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000567": {
+      "order_date": "2026-03-30",
+      "expected_delivery_date": "2026-04-05",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000568": {
+      "order_date": "2026-03-30",
+      "expected_delivery_date": "2026-04-03",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000569": {
+      "order_date": "2026-03-31",
+      "expected_delivery_date": "2026-04-04",
+      "actual_lead_days": 1,
+      "emergency": false
+    },
+    "PO-000570": {
+      "order_date": "2026-04-02",
+      "expected_delivery_date": "2026-04-06",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000571": {
+      "order_date": "2026-04-02",
+      "expected_delivery_date": "2026-04-06",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000572": {
+      "order_date": "2026-04-03",
+      "expected_delivery_date": "2026-04-09",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000573": {
+      "order_date": "2026-04-07",
+      "expected_delivery_date": "2026-04-13",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000574": {
+      "order_date": "2026-04-07",
+      "expected_delivery_date": "2026-04-12",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000575": {
+      "order_date": "2026-04-08",
+      "expected_delivery_date": "2026-04-17",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000576": {
+      "order_date": "2026-04-09",
+      "expected_delivery_date": "2026-04-13",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000577": {
+      "order_date": "2026-04-13",
+      "expected_delivery_date": "2026-04-18",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000578": {
+      "order_date": "2026-04-13",
+      "expected_delivery_date": "2026-04-17",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000579": {
+      "order_date": "2026-04-13",
+      "expected_delivery_date": "2026-04-19",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000580": {
+      "order_date": "2026-04-14",
+      "expected_delivery_date": "2026-04-20",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000581": {
+      "order_date": "2026-04-17",
+      "expected_delivery_date": "2026-04-26",
+      "actual_lead_days": 11,
+      "emergency": false
+    },
+    "PO-000582": {
+      "order_date": "2026-04-18",
+      "expected_delivery_date": "2026-04-24",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000583": {
+      "order_date": "2026-04-18",
+      "expected_delivery_date": "2026-04-22",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000584": {
+      "order_date": "2026-04-21",
+      "expected_delivery_date": "2026-04-27",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000585": {
+      "order_date": "2026-04-21",
+      "expected_delivery_date": "2026-04-30",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000586": {
+      "order_date": "2026-04-24",
+      "expected_delivery_date": "2026-05-03",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000587": {
+      "order_date": "2026-04-24",
+      "expected_delivery_date": "2026-04-28",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000588": {
+      "order_date": "2026-04-24",
+      "expected_delivery_date": "2026-04-30",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000589": {
+      "order_date": "2026-04-27",
+      "expected_delivery_date": "2026-05-06",
+      "actual_lead_days": 12,
+      "emergency": false
+    },
+    "PO-000590": {
+      "order_date": "2026-04-27",
+      "expected_delivery_date": "2026-05-03",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000591": {
+      "order_date": "2026-04-29",
+      "expected_delivery_date": "2026-05-03",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000592": {
+      "order_date": "2026-04-30",
+      "expected_delivery_date": "2026-05-05",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000593": {
+      "order_date": "2026-04-30",
+      "expected_delivery_date": "2026-05-09",
+      "actual_lead_days": 10,
+      "emergency": false
+    },
+    "PO-000594": {
+      "order_date": "2026-04-30",
+      "expected_delivery_date": "2026-05-05",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000595": {
+      "order_date": "2026-05-01",
+      "expected_delivery_date": "2026-05-05",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000596": {
+      "order_date": "2026-05-02",
+      "expected_delivery_date": "2026-05-08",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000597": {
+      "order_date": "2026-05-06",
+      "expected_delivery_date": "2026-05-06",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000598": {
+      "order_date": "2026-05-07",
+      "expected_delivery_date": "2026-05-12",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000599": {
+      "order_date": "2026-05-09",
+      "expected_delivery_date": "2026-05-15",
+      "actual_lead_days": 3,
+      "emergency": false
+    },
+    "PO-000600": {
+      "order_date": "2026-05-09",
+      "expected_delivery_date": "2026-05-18",
+      "actual_lead_days": 13,
+      "emergency": false
+    },
+    "PO-000601": {
+      "order_date": "2026-05-11",
+      "expected_delivery_date": "2026-05-17",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000602": {
+      "order_date": "2026-05-12",
+      "expected_delivery_date": "2026-05-18",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000603": {
+      "order_date": "2026-05-14",
+      "expected_delivery_date": "2026-05-19",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000604": {
+      "order_date": "2026-05-16",
+      "expected_delivery_date": "2026-05-20",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000605": {
+      "order_date": "2026-05-16",
+      "expected_delivery_date": "2026-05-22",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000606": {
+      "order_date": "2026-05-25",
+      "expected_delivery_date": "2026-05-31",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000607": {
+      "order_date": "2026-05-26",
+      "expected_delivery_date": "2026-06-01",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000608": {
+      "order_date": "2026-05-27",
+      "expected_delivery_date": "2026-06-05",
+      "actual_lead_days": 13,
+      "emergency": false
+    },
+    "PO-000609": {
+      "order_date": "2026-05-27",
+      "expected_delivery_date": "2026-05-31",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000610": {
+      "order_date": "2026-05-28",
+      "expected_delivery_date": "2026-06-03",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000611": {
+      "order_date": "2026-05-28",
+      "expected_delivery_date": "2026-06-06",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000612": {
+      "order_date": "2026-05-30",
+      "expected_delivery_date": "2026-06-05",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000613": {
+      "order_date": "2026-05-30",
+      "expected_delivery_date": "2026-06-03",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000614": {
+      "order_date": "2026-06-03",
+      "expected_delivery_date": "2026-06-07",
+      "actual_lead_days": 2,
+      "emergency": false
+    },
+    "PO-000615": {
+      "order_date": "2026-06-03",
+      "expected_delivery_date": "2026-06-07",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000616": {
+      "order_date": "2026-06-04",
+      "expected_delivery_date": "2026-06-13",
+      "actual_lead_days": 17,
+      "emergency": false
+    },
+    "PO-000617": {
+      "order_date": "2026-06-06",
+      "expected_delivery_date": "2026-06-15",
+      "actual_lead_days": 9,
+      "emergency": false
+    },
+    "PO-000618": {
+      "order_date": "2026-06-06",
+      "expected_delivery_date": "2026-06-12",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000619": {
+      "order_date": "2026-06-08",
+      "expected_delivery_date": "2026-06-12",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000620": {
+      "order_date": "2026-06-09",
+      "expected_delivery_date": "2026-06-13",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000621": {
+      "order_date": "2026-06-10",
+      "expected_delivery_date": "2026-06-16",
+      "actual_lead_days": 8,
+      "emergency": false
+    },
+    "PO-000622": {
+      "order_date": "2026-06-14",
+      "expected_delivery_date": "2026-06-18",
+      "actual_lead_days": 4,
+      "emergency": false
+    },
+    "PO-000623": {
+      "order_date": "2026-06-15",
+      "expected_delivery_date": "2026-06-21",
+      "actual_lead_days": 5,
+      "emergency": false
+    },
+    "PO-000624": {
+      "order_date": "2026-06-15",
+      "expected_delivery_date": "2026-06-21",
+      "actual_lead_days": 6,
+      "emergency": false
+    },
+    "PO-000625": {
+      "order_date": "2026-06-15",
+      "expected_delivery_date": "2026-06-15",
+      "actual_lead_days": 0,
+      "emergency": true
+    },
+    "PO-000626": {
+      "order_date": "2026-06-19",
+      "expected_delivery_date": "2026-06-23",
+      "actual_lead_days": 7,
+      "emergency": false
+    },
+    "PO-000627": {
+      "order_date": "2026-06-20",
+      "expected_delivery_date": "2026-06-24",
+      "actual_lead_days": 6,
+      "emergency": false
+    }
+  },
+  "materials": [
+    "Clay Bricks",
+    "OPC Cement",
+    "TMT Fe500D 12 mm",
+    "River Sand",
+    "Aggregate 20 mm"
+  ],
+  "project_types": [
+    "Individual house",
+    "Apartment development",
+    "School building",
+    "Hospital building",
+    "Office / commercial building"
+  ],
+  "generation": "Daily project-phase demand with type-specific material mix, shared pour shocks, monsoon and labour seasonality, date-specific benchmark costs, stock-led replenishment, delays, wastage and returns."
+}

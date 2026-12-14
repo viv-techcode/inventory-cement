@@ -30,6 +30,18 @@ from inventory_app.reports import forecast_metadata_report
 router = APIRouter(prefix="/api", tags=["forecasting"])
 
 
+@router.get("/forecasts/evaluation")
+def evaluation_summary():
+    """Saved aggregate diagnostics, kept separate by material unit."""
+    from inventory_app import config
+    if committed_metrics_document() is None:
+        raise APIProblem(409, "evaluation_unavailable", "Train models for the current ledger first.")
+    path = config.PROJECT_ROOT / "artifacts" / "evaluation.json"
+    if not path.exists():
+        raise APIProblem(404, "evaluation_unavailable", "No saved evaluation report exists.")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def _selected_pair(session: Session, site_id: int, material_id: int) -> tuple[ProjectSite, Material]:
     site = session.get(ProjectSite, site_id)
     material = session.get(Material, material_id)

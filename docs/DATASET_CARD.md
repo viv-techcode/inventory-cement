@@ -1,33 +1,47 @@
 # Data Card
 
-## Coverage
+## Coverage and provenance
 
 - File: `data/construction_materials_ledger.csv`
-- Rows: 8,490 events
-- Date range: 2024-04-01 to 2026-07-02
-- Sites: six Dehradun locations
-- Materials: 15 sellable SKUs
-- Event categories: opening balance, sale, purchase receipt, stock adjustment
-- Recorded price basis: INR per material unit, ex-GST
+- Current mid-size build: 1,508 events covering 1 April 2024 through 30 June 2026 (below the 3,000-entry cap).
+- The ledger records 809 monthly sales lines, 627 individually dated purchase receipts, 42 annual adjustment summaries, and 30 opening balances.
+- Total recorded sales revenue is ₹58.69 lakh across the full period, close to the ₹60 lakh target. Date-indexed material price methodology is retained; operating volume sets company scale.
+- Scope: six Dehradun supply locations and five sellable materials.
+- Events include opening balances, sales, purchase receipts and stock adjustments.
+- Monthly invoice lines consolidate operating sales. Daily activity remains in `data/daily_demand.csv` for weekly forecast training, preserving 24,630 daily site/material observations. Day-level and shared weekly demand variation are moderated for a steadier mid-size operating profile.
+- Prices are date-indexed estimated INR per ledger unit, ex-GST; they are not recovered supplier invoices. See [dated price assumptions](PRICE_REFERENCES.md).
+- Activity is generated for a planning demonstration. Named public projects shown in the app are city context only; no ledger event, price or forecast is attributed to them.
 
-## Columns and units
+## Materials and units
 
-| Column | Meaning and unit |
+| Material | Ledger unit |
 |---|---|
-| event_id | Continuous ledger identifier |
-| date | Calendar date |
-| site | Dehradun location |
+| Clay Bricks | piece |
+| OPC Cement | 50 kg bag |
+| TMT Fe500D 12 mm | kg |
+| River Sand | m³ |
+| Aggregate 20 mm | m³ |
+
+## Columns
+
+| Column | Meaning |
+|---|---|
+| event_id | Stable ledger event identifier |
+| date | Calendar date of the event |
+| site | Dehradun supply location |
 | material | Sellable SKU |
 | unit | Unit used by the SKU |
 | quantity | Units moved; adjustments may be signed |
-| unit_price | INR per unit; sales price or reference value |
+| unit_price | INR per unit; sale price or reference value |
 | unit_cost | INR per unit acquisition cost |
-| document_reference | Invoice, PO, GRN, opening, or adjustment reference |
-| counterparty | Customer, supplier, or balance/adjustment description |
+| document_reference | Scenario invoice, PO, GRN, opening, or adjustment reference |
+| counterparty | Scenario customer/supplier or balance/adjustment description |
 | event_type | Opening balance, sale, purchase receipt, or adjustment |
 
-Units: OPC/PPC cement, 50 kg bag; TMT diameters, kg; clay bricks, 1,000 bricks; river sand and M-sand, m³; 10 mm and 20 mm aggregate, m³; binding wire, kg; tile adhesive, 20 kg bag; SBR waterproofing compound, litre.
+## Known limitations
+
+The ledger represents fulfilled quantities, so it cannot reveal demand that was lost during stockouts. Project types and delivery patterns are modeled archetypes; they do not identify real buyers. Construction prices vary by grade, brand, taxes, freight and supplier. The public WPI series is a national wholesale proxy, and the PWD schedule is a rate reference, not a local invoice archive. Forecast scores describe a retrospective chronological holdout on this generated series and do not establish future accuracy.
 
 ## Quality checks
 
-The ledger builder checks its exact row count, date bounds, event mix, and nonnegative running stock by site and material. The final acceptance audit also checks sequential IDs, required site names, unit consistency, reproducibility, and cross-page reconciliation. Quality summaries appear in the application Data & Reports page.
+The scenario builder validates date coverage, event categories and nonnegative running stock. The application exposes reconciliation and data-quality summaries. Rebuilds use a fixed random seed; model metrics must be regenerated after changing the source ledger.

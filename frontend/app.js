@@ -30,6 +30,7 @@
     reportFilters: null,
   };
 
+  const MATERIAL_COLORS = {"Clay Bricks":"#d9a441", "OPC Cement":"#41b8aa", "TMT Fe500D 12 mm":"#76a9d1", "River Sand":"#edf0e9", "Aggregate 20 mm":"#b9c1bb"};
   const PAGE_META = {
     dashboard: { crumb: "DASHBOARD", eyebrow: "Site operations", title: "Field overview", description: "A live view of operational stock, customer sales, reorder alerts and separate historical demand indicators." },
     inventory: { crumb: "INVENTORY", eyebrow: "Stock control", title: "Inventory ledger", description: "Post verified physical counts and movements, review current balances and administer the site/material catalogue." },
@@ -123,9 +124,9 @@
   const coverageLabel = (coverage) => coverage?.from && coverage?.to ? `Covers ${coverage.from} to ${coverage.to}` : "Coverage unavailable";
   function statusClass(text) {
     const s = String(text || "").toLowerCase();
-    if (/below|at risk|conflict|stale|unavailable|not initialized|negative|failed|error/.test(s)) return "bad";
-    if (/reorder|needs|review|required|partial|not configured|retrospective/.test(s)) return "warn";
-    if (/covered|above|available|fully costed|complete|saved|ok/.test(s)) return "good";
+    if (/high|stockout|below|at risk|conflict|stale|unavailable|not initialized|negative|failed|error/.test(s)) return "bad";
+    if (/medium|reorder|needs|review|required|partial|not configured|retrospective/.test(s)) return "warn";
+    if (/low|healthy|covered|above|available|fully costed|complete|saved|ok/.test(s)) return "good";
     return "neutral";
   }
   function statusPill(text) { return `<span class="status ${statusClass(text)}">${esc(text || "—")}</span>`; }
@@ -142,7 +143,7 @@
   }
   function table(headers, rows, emptyTitle = "No records", emptyDetail = "") {
     if (!rows || !rows.length) return emptyState(emptyTitle, emptyDetail);
-    return `<div class="table-wrap"><table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+    return `<div class="table-wrap" tabindex="0" aria-label="Scrollable data table"><table><thead><tr>${headers.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
   }
   function pageLoading() {
     pageView.innerHTML = `<div class="loading-state"><span class="spinner"></span><span>Loading local records…</span></div>`;
@@ -165,15 +166,29 @@
     const layout = {
       autosize: true,
       height: options.height || 270,
-      margin: { l: 52, r: 16, t: 12, b: 43 },
+      margin: { l: 58, r: 16, t: 18, b: 54 },
       paper_bgcolor: "rgba(0,0,0,0)",
       plot_bgcolor: "rgba(0,0,0,0)",
       font: { family: "system-ui, sans-serif", size: 10, color: "#969f9a" },
-      legend: { orientation: "h", y: -0.28, x: 0, font: { size: 9, color: "#a8b0ab" } },
-      xaxis: { gridcolor: "#29302e", linecolor: "#3a4240", zerolinecolor: "#3a4240", tickfont: { color: "#848d88" }, automargin: true, ...(options.xaxis || {}) },
-      yaxis: { title: yTitle ? { text: yTitle, font: { size: 9, color: "#8d9691" } } : undefined, gridcolor: "#29302e", linecolor: "#3a4240", zerolinecolor: "#3a4240", tickfont: { color: "#848d88" }, automargin: true },
+      legend: { orientation: "h", y: -0.24, x: 0, font: { size: 9, color: "#a8b0ab" }, itemwidth: 90 },
+      xaxis: { title: {text: options.xTitle || (traces.some(t => (t.x || []).some(x => /^\d{4}-/.test(String(x)))) ? "Month" : "Category")}, gridcolor: "#29302e", linecolor: "#3a4240", zerolinecolor: "#3a4240", tickfont: { color: "#aeb7b1", size: 9 }, automargin: true, ...(options.xaxis || {}) },
+      yaxis: { rangemode: traces.some(t => t.type === "bar") ? "tozero" : "normal", title: yTitle ? { text: yTitle, font: { size: 10, color: "#aeb7b1" } } : undefined, gridcolor: "#29302e", linecolor: "#3a4240", zerolinecolor: "#3a4240", tickfont: { color: "#aeb7b1", size: 9 }, automargin: true, ...(options.yaxis || {}) },
       hovermode: "x unified",
     };
+    element.setAttribute("role", "img");
+    element.setAttribute("aria-label", `${element.closest("section")?.querySelector("h2,h3")?.textContent || "Chart"}: ${yTitle}`);
+    if (!traces.some(t => (t.y || []).some(v => v != null && Number.isFinite(Number(v))))) {
+      element.textContent = "No data available for this selection."; return;
+    }
+    traces = traces.map(t => ({hovertemplate: "%{x}<br>%{y:,.2f}<extra>%{fullData.name}</extra>", ...t}));
+    if (options.layout) {
+      const custom = { ...options.layout };
+      const xaxis = { ...layout.xaxis, ...(custom.xaxis || {}) };
+      const yaxis = { ...layout.yaxis, ...(custom.yaxis || {}) };
+      delete custom.xaxis;
+      delete custom.yaxis;
+      Object.assign(layout, custom, { xaxis, yaxis });
+    }
     window.Plotly.react(element, traces, layout, { displayModeBar: false, responsive: true, scrollZoom: false });
   }
   function makeOptionGroups(items, selected, by = "identifier") {
@@ -203,7 +218,7 @@
     const materials = activeMaterials();
     const siteId = String(state.dashboardFilters?.site_id ?? "");
     const materialId = String(state.dashboardFilters?.material_id ?? "");
-    const start = state.dashboardFilters?.start_date || monthStartString;
+    const start = state.dashboardFilters?.start_date || "2024-04-01";
     const end = state.dashboardFilters?.end_date || todayString;
     const query = encodeQuery({ site_id: siteId || undefined, material_id: materialId || undefined, start_date: start, end_date: end });
     const [data, leaderboard] = await Promise.all([
@@ -212,15 +227,18 @@
     ]);
     state.dashboardFilters = { site_id: siteId, material_id: materialId, start_date: start, end_date: end };
     const summary = data.summary;
-    const alertRows = data.alerts.map((item) => `<div class="alert-row"><div><strong>${esc(item.material)} <span class="muted">/ ${esc(item.site)}</span></strong><span>${qty(item.current_stock)} ${esc(item.unit)} on hand · reorder at ${qty(item.reorder_point_qty)} ${esc(item.unit)}</span></div>${statusPill(item.status)}</div>`);
-    const riskRows = (data.inventory_risk || []).map((item) => `<tr><td>${esc(item.site)}</td><td><strong>${esc(item.material)}</strong></td><td>${item.stock == null ? "Needs physical count" : `${qty(item.stock)} ${esc(item.unit)}`}</td><td>${item.days_of_cover == null ? "—" : `${qty(item.days_of_cover,0)} days`}</td><td>${statusPill(item.risk_level)}${item.overstock ? `<br>${statusPill("Overstock")}` : ""}</td><td>${esc(item.suggestion)}${item.suggested_qty > 0 ? ` · ${qty(item.suggested_qty)} ${esc(item.unit)}` : ""}</td></tr>`);
+    const allAlerts = data.alerts.map((item) => `<div class="alert-row"><div><strong>${esc(item.material)} <span class="muted">/ ${esc(item.site)}</span></strong><span>${qty(item.current_stock)} ${esc(item.unit)} on hand · reorder at ${qty(item.reorder_point_qty)} ${esc(item.unit)}</span></div>${statusPill(item.status)}</div>`);
+    const alertRows = allAlerts.slice(0, 5).join("");
+    const moreAlerts = allAlerts.slice(5).join("");
+    const riskRowHtml = (data.inventory_risk || []).map((item) => `<tr><td>${esc(item.site)}</td><td><strong>${esc(item.material)}</strong></td><td>${item.stock == null ? "Needs physical count" : `${qty(item.stock)} ${esc(item.unit)}`}</td><td>${item.days_of_cover == null ? "—" : `${qty(item.days_of_cover,0)} days`}</td><td>${statusPill(item.risk_level)}${item.overstock ? `<br>${statusPill("Overstock")}` : ""}</td><td>${esc(item.suggestion)}${item.suggested_qty > 0 ? ` · ${qty(item.suggested_qty)} ${esc(item.unit)}` : ""}</td></tr>`);
+    const visibleRiskRows = riskRowHtml.slice(0, 6);
+    const extraRiskRows = riskRowHtml.slice(6);
     const valueText = summary.all_pairs_recorded_stock_value_inr === null ? "Unavailable" : money(summary.all_pairs_recorded_stock_value_inr, 0);
     const marginText = summary.gross_margin_inr === null ? "Unavailable" : money(summary.gross_margin_inr);
     const coverage = data.historical_coverage;
     const leaderboardWins = [...(leaderboard.wins || [])].sort((a,b) => b.wins-a.wins || a.model.localeCompare(b.model));
     const leaderboardRows = (leaderboard.items || []).slice(0,8).map((item) => `<tr><td>${esc(item.site)}</td><td>${esc(item.material)}</td><td><strong>${esc(item.best_model)}</strong></td><td class="numeric">${qty(item.best_mae,2)} ${esc(item.unit)}</td></tr>`);
     const leaderboardWinRows = leaderboardWins.map((item) => `<tr><td>${esc(item.model)}</td><td class="numeric"><strong>${qty(item.wins,0)}</strong></td></tr>`);
-    const topMaterialRows = (data.top_materials || []).map((item) => `<tr><td><strong>${esc(item.material)}</strong></td><td class="numeric">${qty(item.quantity,2)} ${esc(item.unit)}</td><td class="numeric">${money(item.revenue_inr)}</td><td class="numeric">${qty(item.sale_count,0)}</td></tr>`);
     pageView.innerHTML = `${heading("dashboard", "LIVE LEDGER + HISTORICAL CONTEXT")}
       <form class="page-toolbar" id="dashboard-filter-form"><div class="toolbar-fields">
         <div class="field"><label for="dash-site">Site focus</label><select id="dash-site" name="site_id"><option value="">All sites (company-wide)</option>${makeOptionGroups(sites, siteId, "identifier")}</select></div>
@@ -239,20 +257,28 @@
         ${card("Gross margin", marginText, esc(summary.margin_status), summary.gross_margin_inr === null ? "red-top" : "teal-top", true)}
       </div>
       <div class="content-grid equal">
-        <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Unified inventory risk</h2><p class="panel-subtitle">High ${summary.risk_high} · Medium ${summary.risk_medium} · Low ${summary.risk_low}; counts cover all active pairs.</p></div><a href="#" class="button small" data-page="replenishment">Open planner</a></div><div class="panel-body compact">${table(["Site","Material","Live stock","Cover","Risk","Next action"],riskRows,"No active inventory pairs","Risk is computed with the shared policy. Missing physical counts are marked High.")}</div><div class="chart-note">${esc(data.inventory_risk_method)}</div></section>
-        <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Dataset consumption</h2><p class="panel-subtitle">${badge("Dataset")} · monthly observed quantities · ${esc(data.selection.material || "No material")} (${esc(data.selection.unit || "unit")})</p></div><span class="inline-code">SOURCE</span></div><div class="chart-wrap"><div class="chart" id="dashboard-history-chart"></div></div><div class="chart-note">${coverage ? `Covers ${esc(coverage.from)} to ${esc(coverage.to)} · ${qty(coverage.observations,0)} observations.` : "No observations for this selection."} Missing calendar periods remain missing, not zero.</div></section>
+        <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Unified inventory risk</h2><p class="panel-subtitle">High ${summary.risk_high} · Medium ${summary.risk_medium} · Low ${summary.risk_low}; ${summary.risk_pairs} active pairs.</p></div><a href="#" class="button small" data-page="replenishment">Open planner</a></div><div class="panel-body compact">${table(["Site","Material","Live stock","Cover","Risk","Next action"],visibleRiskRows,"No active inventory pairs","Risk is computed with the shared policy. Missing physical counts are marked High.")}${extraRiskRows.length ? `<details class="table-disclosure"><summary>View all ${riskRowHtml.length} stock lines</summary>${table(["Site","Material","Live stock","Cover","Risk","Next action"],riskRowHtml,"No active inventory pairs","")}</details>` : ""}</div><div class="chart-note">${esc(data.inventory_risk_method)}</div></section>
+        <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Monthly material demand</h2><p class="panel-subtitle">${badge("Dataset")} · ${data.selection.material ? `${esc(data.selection.material)} · ${esc(data.selection.unit)}` : "Each line is indexed to its own first active month = 100; units stay separate."}</p></div><span class="inline-code">SOURCE</span></div><div class="chart-wrap"><div class="chart" id="dashboard-history-chart"></div></div><div class="chart-note">${coverage ? `Covers ${esc(coverage.from)} to ${esc(coverage.to)} · ${qty(coverage.observations,0)} observations.` : "No observations for this selection."} Missing periods remain gaps.</div></section>
         <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Operational sales revenue</h2><p class="panel-subtitle">Posted sales only · INR · reported separately from historical consumption.</p></div>${badge("Operational sales", true)}</div><div class="chart-wrap"><div class="chart" id="dashboard-sales-chart"></div></div><div class="chart-note">Sales in the current filter window: ${esc(start)} through ${esc(end)}.</div></section>
       </div>
       <div class="content-grid equal">
-        <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Reorder alerts</h2><p class="panel-subtitle">Live ledger balance at or below an active site/material threshold.</p></div><a href="#" class="button small" data-page="replenishment">Open planner</a></div><div class="panel-body"><div class="alert-list">${alertRows.length ? alertRows.join("") : `<div class="empty-state"><div><strong>No active reorder alerts</strong><p>Configure a site/material reorder point to enable operational alerts.</p></div></div>`}</div></div></section>
-        <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Source integrity</h2><p class="panel-subtitle">Dataset observations and operations remain separate.</p></div><span class="status good">Separated</span></div><div class="panel-body"><div class="method-box"><span class="callout-title">Dataset observations</span> do not initialize stock or create operational transactions.<br><br><span class="callout-title">Operational sales</span> feed revenue and margin reporting; this forecasting view uses the dataset only.</div><div class="button-row" style="margin-top:12px"><button class="button" data-page="inventory">Open inventory</button><button class="button" data-page="sales">Record sale</button></div></div></section>
+        <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Reorder alerts</h2><p class="panel-subtitle">${allAlerts.length} site/material lines need review.</p></div><a href="#" class="button small" data-page="replenishment">Open planner</a></div><div class="panel-body"><div class="alert-list">${allAlerts.length ? alertRows : `<div class="empty-state"><div><strong>No active reorder alerts</strong><p>Configure a site/material reorder point to enable operational alerts.</p></div></div>`}</div>${moreAlerts ? `<details class="table-disclosure"><summary>View all ${allAlerts.length} reorder alerts</summary><div class="alert-list">${allAlerts.join("")}</div></details>` : ""}</div></section>
+        <details class="panel panel-details"><summary class="panel-header"><span><strong class="panel-title">Source integrity</strong><span class="panel-subtitle">Dataset observations and operations remain separate.</span></span><span class="status good">Separated</span></summary><div class="panel-body"><div class="method-box"><span class="callout-title">Dataset observations</span> do not initialize stock or create operational transactions.<br><br><span class="callout-title">Operational sales</span> feed revenue and margin reporting; this forecasting view uses the dataset only.</div><div class="button-row" style="margin-top:12px"><button class="button" data-page="inventory">Open inventory</button><button class="button" data-page="sales">Record sale</button></div></div></details>
       </div>
       <div class="content-grid equal">
-        <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Top materials</h2><p class="panel-subtitle">By posted revenue · ${esc(start)} through ${esc(end)}.</p></div></div><div class="panel-body compact">${table(["Material","Quantity","Revenue","Bills"],topMaterialRows,"No sales in this period","Posted sales appear here; no revenue is inferred from dataset prices.")}</div></section>
-        <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Model leaderboard</h2><p class="panel-subtitle">Best stored model per site/material pair, selected by pre-holdout rolling-origin MAE.</p></div><a href="#" class="button small" data-page="forecasting">Open forecasting</a></div><div class="panel-body"><div class="method-box"><strong>${qty(leaderboard.pair_count || 0,0)}</strong> current series with saved metrics · leaderboard is computed from stored pre-holdout rolling-origin MAE values only.</div><div class="fields-grid cols-2" style="margin-top:10px"><div>${table(["Model","Pair wins"],leaderboardWinRows,"No stored evaluations","Run the offline model-training command to populate this comparison.")}</div><div>${table(["Site","Material","Best model","MAE"],leaderboardRows,"No stored evaluations","No metrics match the current dataset hash.")}</div></div></div></section>
+        <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Top materials by revenue</h2><p class="panel-subtitle">Posted sales · INR · ${esc(start)} to ${esc(end)}.</p></div></div><div class="chart-wrap"><div class="chart" id="dashboard-top-materials-chart"></div></div></section>
+        <details class="panel panel-details"><summary class="panel-header"><span><strong class="panel-title">Forecast model leaderboard</strong><span class="panel-subtitle">${qty(leaderboard.pair_count || 0,0)} site/material series ranked by validation MAE.</span></span></summary><div class="panel-body"><div class="button-row" style="margin-bottom:10px"><a href="#" class="button small" data-page="forecasting">Open forecasting</a></div><div class="fields-grid cols-2"><div>${table(["Model","Pair wins"],leaderboardWinRows,"No stored evaluations","Run the offline model-training command to populate this comparison.")}</div><div>${table(["Site","Material","Best model","MAE"],leaderboardRows,"No stored evaluations","No metrics match the current dataset hash.")}</div></div></div></details>
       </div>`;
-    plot("dashboard-history-chart", [{ x: data.historical_consumption_trend.map((x) => x.period), y: data.historical_consumption_trend.map((x) => x.quantity), type: "scatter", mode: "lines+markers", name: "Observed", line: { color: "#D9A441", width: 2 }, marker: { color: "#D9A441", size: 5 }, connectgaps: false }], data.selection.unit || "Quantity", { height: 245 });
-    plot("dashboard-sales-chart", [{ x: data.operational_sales_revenue_trend.map((x) => x.period), y: data.operational_sales_revenue_trend.map((x) => x.revenue_inr), type: "bar", name: "Sales revenue", marker: { color: "#41B8AA" } }], "Revenue (INR)", { height: 245, xaxis: { type: "category", tickangle: 0 } });
+    const demandTraces = data.selection.material
+      ? [{ x: data.historical_consumption_trend.map((x) => x.period), y: data.historical_consumption_trend.map((x) => x.quantity), type: "scatter", mode: "lines+markers", name: data.selection.material, line: { color: MATERIAL_COLORS[data.selection.material] || "#D9A441", width: 2.5 }, marker: { color: MATERIAL_COLORS[data.selection.material] || "#D9A441", size: 5 }, connectgaps: false }]
+      : (data.historical_consumption_by_material || []).map((series) => {
+        const first = series.points.find((point) => point.quantity > 0)?.quantity || 1;
+        return { x: series.points.map((point) => point.period), y: series.points.map((point) => point.quantity / first * 100), type: "scatter", mode: "lines+markers", name: `${series.material} (${series.unit})`, line: { color: MATERIAL_COLORS[series.material] || "#D9A441", width: 2 }, marker: { size: 3 }, connectgaps: false, hovertemplate: "%{x}<br>%{y:.0f} index<extra>%{fullData.name}</extra>" };
+      });
+    plot("dashboard-history-chart", demandTraces, data.selection.material ? `Quantity (${data.selection.unit})` : "Index (first active month = 100)", { height: 230, xaxis: { type: "date", tickformat: "%b '%y", dtick: "M3" }, yaxis: { rangemode: "tozero" } });
+    plot("dashboard-sales-chart", [{ x: data.operational_sales_revenue_trend.map((x) => x.period), y: data.operational_sales_revenue_trend.map((x) => x.revenue_inr), type: "bar", name: "Revenue", marker: { color: "#41B8AA" }, hovertemplate: "%{x}<br>₹%{y:,.0f}<extra>Revenue</extra>" }], "Revenue (INR)", { height: 230, xaxis: { type: "date", tickformat: "%b '%y", dtick: "M3" }, yaxis: { tickprefix: "₹", rangemode: "tozero" } });
+    const top = [...(data.top_materials || [])].sort((a,b) => a.revenue_inr - b.revenue_inr);
+    plot("dashboard-top-materials-chart", [{ x: top.map((x) => x.revenue_inr), y: top.map((x) => x.material), text: top.map((x) => money(x.revenue_inr,0)), textposition: "outside", cliponaxis: false, type: "bar", orientation: "h", name: "Revenue", marker: { color: "#41B8AA" }, hovertemplate: "%{y}<br>₹%{x:,.0f}<extra>Posted revenue</extra>" }], "Revenue (INR)", { height: 220, xTitle: "Posted revenue (INR)", layout: { margin: { l: 120, r: 18, t: 10, b: 38 }, showlegend: false, xaxis: { tickprefix: "₹", tickformat: ".2s", rangemode: "tozero" } } });
   }
 
   function inventoryTableRows(items) {
@@ -398,11 +424,13 @@
     if (!visible.length) visible = [chosen];
     state.forecastVisibleModels = visible;
     const bestMetric = result.metrics.find((row) => row.model === result.best_model) || result.metrics[0] || {};
-    const naiveScore = result.metrics.find((row) => row.model === "Naive")?.selection_mae;
+    const naiveScore = result.metrics.find((row) => row.model === "Naive")?.selection_wape_pct;
+    const conservativeFallback = result.warnings.some((warning) => warning.includes("5% validation WAPE improvement hurdle"));
     const metrics = result.metrics.map((row) => {
       const selected = row.model === result.best_model;
-      const reason = selected ? (row.model === "Naive" && naiveScore != null ? "Selected: lowest eligible rolling-origin MAE; fallback baseline." : "Selected: lowest rolling-origin MAE before holdout.") : row.status !== "available" ? (row.message || "Unavailable") : row.selection_mae == null ? "No rolling score" : `Not selected; rolling MAE ${qty(row.selection_mae,2)}${naiveScore != null && row.model !== "Naive" && row.selection_mae >= naiveScore ? " (did not beat Naive)" : ""}.`;
-      return `<tr class="${selected ? "best-model-row" : ""}"><td><strong>${esc(row.model)}</strong>${selected ? ` <span class="status good">Selected</span>` : ""}</td><td class="numeric metric-headline">${row.wape_pct == null ? "—" : `${qty(row.wape_pct,2)}%`}</td><td class="numeric">${row.mase == null ? "—" : qty(row.mase,3)}</td><td>${row.prediction_interval_coverage_pct == null ? "—" : `${qty(row.prediction_interval_coverage_pct,1)}%`}</td><td>${statusPill(row.status)}</td><td class="numeric">${row.selection_mae == null ? "—" : qty(row.selection_mae,2)}</td><td class="numeric">${qty(row.training_observations,0)}</td><td class="numeric">${qty(row.evaluation_observations,0)}</td><td class="numeric">${row.mae == null ? "—" : qty(row.mae,2)}</td><td class="numeric">${row.rmse == null ? "—" : qty(row.rmse,2)}</td><td class="numeric">${row.r2 == null ? "—" : qty(row.r2,3)}</td><td>${esc(reason)}${row.message ? `<br><small>${esc(row.message)}</small>` : ""}</td></tr>`;
+      const reason = selected ? (conservativeFallback ? "Selected: ML did not clear the 5% validation hurdle; simple baseline retained." : "Selected: lowest eligible validation WAPE before holdout.") : row.status !== "available" ? (row.message || "Unavailable") : row.selection_wape_pct == null ? "No rolling score" : `Not selected; validation WAPE ${qty(row.selection_wape_pct,2)}%${naiveScore != null && row.model !== "Naive" && row.selection_wape_pct > naiveScore * .95 ? " (did not clear 5% Naive improvement hurdle)" : ""}.`;
+      const horizonWape = row.horizon_wape_pct == null ? "—" : `${qty(row.horizon_wape_pct,1)}% / ${qty(row.wape_pct,1)}%`;
+      return `<tr class="${selected ? "best-model-row" : ""}"><td><strong>${esc(row.model)}</strong>${selected ? ` <span class="status good">Selected</span>` : ""}</td><td class="numeric metric-headline" title="Forecast horizon WAPE / full holdout WAPE">${horizonWape}</td><td class="numeric">${row.mase == null ? "—" : qty(row.mase,3)}</td><td>${row.prediction_interval_coverage_pct == null ? "—" : `${qty(row.prediction_interval_coverage_pct,1)}%`}</td><td>${statusPill(row.status)}</td><td class="numeric">${row.selection_wape_pct == null ? "—" : `${qty(row.selection_wape_pct,2)}%`}</td><td class="numeric">${qty(row.training_observations,0)}</td><td class="numeric">${qty(row.evaluation_observations,0)}</td><td class="numeric">${row.mae == null ? "—" : qty(row.mae,2)}</td><td class="numeric">${row.rmse == null ? "—" : qty(row.rmse,2)}</td><td class="numeric">${row.r2 == null ? "—" : qty(row.r2,3)}</td><td>${esc(reason)}${row.message ? `<br><small>${esc(row.message)}</small>` : ""}</td></tr>`;
     });
     const forecastRows = (result.forecasts[chosen] || []).map((x) => `<tr><td>${esc(x.date)}</td><td class="numeric">${qty(x.forecast,2)} ${esc(result.unit)}</td><td class="numeric">${x.lower == null || x.upper == null ? "Unavailable" : `${qty(x.lower,2)}–${qty(x.upper,2)} ${esc(result.unit)}`}</td></tr>`);
     const featureRows = (result.feature_importance || []).map((item) => `<tr><td>${esc(item.feature)}</td><td class="numeric">${qty(item.importance,4)}</td></tr>`);
@@ -414,12 +442,12 @@
       : `<div class="alert-box success"><span class="alert-icon">✓</span><span>Ledger cutoff: ${esc(freshness?.latest_observation_date || "—")} · source age ${esc(freshness?.age_days ?? "—")} day(s).</span></div>`;
     return `<div id="forecast-results">
       <div class="content-grid equal">
-       <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Chronological model comparison</h2><p class="panel-subtitle">${badge(uiSourceLabel(result.source_label))} · ${esc(result.site)} / ${esc(result.material)} · ${esc(result.frequency)} · ${esc(result.unit)}</p></div><span class="status ${result.cache_hit ? "good" : "neutral"}">${result.cache_hit ? "Saved assessment" : "Evaluated"}</span></div><div class="score-spotlight"><div><span>Selected by rolling-origin MAE</span><strong>${esc(result.best_model)}</strong></div><div><span>Holdout MAE</span><strong>${qty(bestMetric.mae,2)} ${esc(result.unit)}</strong></div></div><div class="panel-body compact">${table(["Model","Holdout WAPE","MASE","Interval coverage","Status","Rolling MAE","Train n","Holdout n","MAE","RMSE","R²","Selection / reason"], metrics, "No model metrics", "")}</div><div class="panel-body"><div class="method-box">Selection uses mean absolute error across three expanding-window rolling origins before the final holdout. The final 16 weekly periods remain untouched for diagnostics. The final chronological holdout is reserved for diagnostics after rolling-origin model selection. Scores describe this dataset and are not a guarantee of future demand. ${coverageLabel({from:result.training_start,to:result.training_end})} · ${result.source_observations} source observations / ${result.calendar_periods} calendar periods.<br>Train: ${esc(bestMetric.training_start || "—")} → ${esc(bestMetric.training_end || "—")} (${qty(bestMetric.training_observations,0)} periods). Holdout: ${esc(bestMetric.test_start || result.evaluation_start || "—")} → ${esc(bestMetric.test_end || result.evaluation_end || "—")} (${qty(bestMetric.evaluation_observations,0)} scored periods). MAE/RMSE are in ${esc(result.unit)}.</div></div></section>
+       <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Chronological model comparison</h2><p class="panel-subtitle">${badge(uiSourceLabel(result.source_label))} · ${esc(result.site)} / ${esc(result.material)} · ${esc(result.frequency)} · ${esc(result.unit)}</p></div><span class="status ${result.cache_hit ? "good" : "neutral"}">${result.cache_hit ? "Saved assessment" : "Evaluated"}</span></div><div class="score-spotlight"><div><span>Selected by validation WAPE</span><strong>${esc(result.best_model)}</strong></div><div><span>${esc(bestMetric.horizon_days ?? result.horizon_days ?? 30)}-day horizon MAE</span><strong>${qty(bestMetric.horizon_mae ?? bestMetric.mae,2)} ${esc(result.unit)}</strong></div></div><div class="panel-body compact">${table(["Model","Horizon / full holdout WAPE","MASE","Interval coverage","Status","Validation WAPE","Train n","Holdout n","MAE","RMSE","R²","Bias","Selection / reason"], metrics, "No model metrics", "")}</div><div class="panel-body"><div class="method-box">Selection uses WAPE across three expanding-window rolling origins before the final holdout. An ML candidate must improve validation WAPE by at least 5% over Naive; otherwise the best simple baseline is kept. The table shows forecast-horizon WAPE first and full holdout WAPE second. Scores describe this dataset and are not a guarantee of future demand. ${coverageLabel({from:result.training_start,to:result.training_end})} · ${result.source_observations} source observations / ${result.calendar_periods} calendar periods.<br>Train: ${esc(bestMetric.training_start || "—")} → ${esc(bestMetric.training_end || "—")} (${qty(bestMetric.training_observations,0)} periods). Holdout: ${esc(bestMetric.test_start || result.evaluation_start || "—")} → ${esc(bestMetric.test_end || result.evaluation_end || "—")} (${qty(bestMetric.evaluation_observations,0)} scored periods). The horizon covers ${qty(bestMetric.horizon_periods,0)} ${esc(result.frequency)} buckets. MAE/RMSE are in ${esc(result.unit)}.</div></div></section>
        <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Holdout actual vs. predicted and future forecast</h2><p class="panel-subtitle">Holdout actuals and predictions are shown separately from the future forecast interval.</p></div></div><div class="panel-body compact"><div class="model-toggle-list" aria-label="Forecast model overlays">${toggles}</div></div><div class="chart-wrap"><div class="chart" id="forecast-chart"></div></div><div class="panel-body compact">${table(["Future period","Forecast","Indicative range"], forecastRows, "No forecast values", "")}</div><div class="chart-note">Chosen model: <strong>${esc(result.best_model)}</strong>. The 90% interval uses pre-holdout rolling-origin errors. Observed holdout coverage was ${result.prediction_interval?.holdout_coverage_pct == null ? "unavailable" : `${qty(result.prediction_interval.holdout_coverage_pct,1)}%`}; this is a diagnostic, not a guarantee.</div><div class="section-heading"><div><h3>Holdout residuals</h3><p>Actual minus predicted; shown for ${esc(chosen)}.</p></div></div><div class="chart-wrap"><div class="chart" id="forecast-residual-chart"></div></div></section>
       </div>
       <div class="content-grid equal" style="margin-top:13px">
        <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Random Forest feature importance</h2><p class="panel-subtitle">Importance values from the fitted Random Forest artifact.</p></div></div><div class="panel-body compact">${table(["Past-only feature","Importance"], featureRows, "Feature importance unavailable", "The Random Forest artifact did not expose a compatible importance vector.")}</div></section>
-       <section class="panel"><div class="panel-header"><div><h2 class="panel-title">How this works</h2><p class="panel-subtitle">One site/material series; its unit is never combined with another.</p></div></div><div class="panel-body"><div class="method-box"><strong>1. Split by time.</strong> Three expanding-window rolling origins select the model; the final 16 weekly periods are held out for separate diagnostics.<br><br><strong>2. Use past-only inputs.</strong> Lag 1–4, rolling mean and rolling standard deviation are calculated strictly before each predicted period.<br><br><strong>3. Compare fairly.</strong> Naive, 4-week Moving Average, eligible Seasonal Naive, Multiple Linear Regression, Random Forest and XGBoost use pre-holdout rolling MAE for selection; MAE, RMSE, WAPE, MASE and interval coverage are reported on the untouched final holdout.<br><br><strong>4. Keep limitations visible.</strong> Missing periods stay missing; source coverage is displayed; a source outside the seven-day rule cannot support numeric replenishment.</div></div></section>
+       <section class="panel"><div class="panel-header"><div><h2 class="panel-title">How this works</h2><p class="panel-subtitle">One site/material series; its unit is never combined with another.</p></div></div><div class="panel-body"><div class="method-box"><strong>1. Split by time.</strong> Three expanding-window rolling origins select the model; the final 16 weekly periods are held out for separate diagnostics.<br><br><strong>2. Use past-only inputs.</strong> Lag 1–4, rolling mean and rolling standard deviation are calculated strictly before each predicted period.<br><br><strong>3. Compare fairly.</strong> Naive, 4-week Moving Average, eligible Seasonal Naive, Multiple Linear Regression, Random Forest and XGBoost use validation WAPE for selection. ML must improve at least 5% over Naive; otherwise the best simple baseline is kept. MAE, RMSE, WAPE, MASE and interval coverage are reported on the untouched final holdout.<br><br><strong>4. Keep limitations visible.</strong> Missing periods stay missing; source coverage is displayed; a source outside the seven-day rule cannot support numeric replenishment.</div></div></section>
       </div>
       <div class="stack" style="margin-top:13px">${freshnessBox}${warningRows}</div>
     </div>`;
@@ -428,7 +456,7 @@
   function forecastLeaderboardView(board = state.forecastLeaderboard) {
     const wins = [...(board?.wins || [])].sort((a,b) => b.wins-a.wins || a.model.localeCompare(b.model));
     const rows = (board?.items || []).map((item) => `<tr><td>${esc(item.site)}</td><td>${esc(item.material)}</td><td><strong>${esc(item.best_model)}</strong></td><td class="numeric">${qty(item.best_mae,2)} ${esc(item.unit)}</td><td>${esc(item.evaluation_start || "—")} → ${esc(item.evaluation_end || "—")}</td></tr>`);
-    return `<section class="panel leaderboard-panel"><div class="panel-header"><div><h2 class="panel-title">Stored model leaderboard</h2><p class="panel-subtitle">Current weekly source hash · best model per site/material pair · ranked by pre-holdout rolling-origin MAE.</p></div><span class="status good">${qty(board?.pair_count || 0,0)} pairs</span></div><div class="panel-body"><div class="content-grid equal"><div>${table(["Model","Pair wins"],wins.map((x)=>`<tr><td>${esc(x.model)}</td><td class="numeric"><strong>${qty(x.wins,0)}</strong></td></tr>`),"No stored wins","Train all pairs to populate stored comparisons.")}</div><div class="method-box">Wins are calculated from saved model metrics only. Pair rankings refresh when the source hash or model version changes; no score is recomputed in this view.</div></div><div class="panel-body compact">${table(["Site","Material","Best holdout model","MAE","Evaluation window"],rows,"No current stored assessments","The training command persists one assessment per weekly site/material pair.")}</div></div></section>`;
+    return `<section class="panel leaderboard-panel"><div class="panel-header"><div><h2 class="panel-title">Stored model leaderboard</h2><p class="panel-subtitle">Current weekly source hash · best model per site/material pair · ranked by pre-holdout rolling-origin MAE.</p></div><span class="status good">${qty(board?.pair_count || 0,0)} pairs</span></div><div class="panel-body"><div class="content-grid equal"><div>${table(["Model","Pair wins"],wins.map((x)=>`<tr><td>${esc(x.model)}</td><td class="numeric"><strong>${qty(x.wins,0)}</strong></td></tr>`),"No stored wins","Train all pairs to populate stored comparisons.")}</div><div class="method-box">Wins are calculated from saved model metrics only. Pair rankings refresh when the source hash or model version changes; no score is recomputed in this view.</div></div><div class="panel-body compact">${table(["Site","Material","Validation-selected model","Validation MAE","Evaluation window"],rows,"No current stored assessments","The training command persists one assessment per weekly site/material pair.")}</div></div></section>`;
   }
 
   function drawForecast(result, modelNames = null) {
@@ -442,22 +470,34 @@
     const holdoutActual = result.holdouts[chosen] || [];
     traces.push({ x: holdoutActual.map((x)=>x.date), y: holdoutActual.map((x)=>x.actual), type: "scatter", mode: "markers", name: "Holdout actual", marker: { color: "#F0F1EC", size: 7 }, connectgaps: false });
     visible.forEach((name, index) => {
-      const color = colors[index % colors.length];
+      const color = index === 0 ? (MATERIAL_COLORS[result.material] || colors[0]) : colors[index % colors.length];
       const holdout = result.holdouts[name] || [];
       const future = result.forecasts[name] || [];
       traces.push({ x: holdout.map((x)=>x.date), y: holdout.map((x)=>x.predicted), type: "scatter", mode: "lines+markers", name: `${name} holdout`, line: { color, dash: "dash", width: 2 }, marker: { color, size: 4 }, connectgaps: false });
       traces.push({ x: future.map((x)=>x.date), y: future.map((x)=>x.forecast), type: "scatter", mode: "lines+markers", name: `${name} forecast`, line: { color, width: 2.2 }, marker: { color, size: 5 }, connectgaps: false });
     });
+    const interval = result.forecasts[result.best_model] || [];
+    if (visible.includes(result.best_model) && interval.some(r => r.lower != null)) {
+      traces.push({x: interval.map(r=>r.date), y: interval.map(r=>r.upper), type:"scatter", mode:"lines", line:{width:0}, showlegend:false, hoverinfo:"skip"});
+      traces.push({x: interval.map(r=>r.date), y: interval.map(r=>r.lower), type:"scatter", mode:"lines", line:{width:0}, fill:"tonexty", fillcolor:"rgba(65,184,170,.18)", name:"90% empirical range", hoverinfo:"skip"});
+    }
     plot("forecast-chart", traces, `Demand (${result.unit})`, { height: 330 });
+    if (!document.getElementById("seasonality-chart")) {
+      $("#forecast-results").insertAdjacentHTML("beforeend", `<section class="panel" style="margin-top:16px"><div class="panel-header"><div><h2 class="panel-title">Seasonal demand profile</h2><p class="panel-subtitle">Mean complete-week consumption by calendar month. Simulated weather and project phases, not a measured climate response.</p></div></div><div class="chart" id="seasonality-chart"></div></section>`);
+    }
+    const buckets = Array.from({length:12},()=>[]);
+    result.historical.forEach(r=>{if(r.actual!=null) buckets[new Date(r.date).getUTCMonth()].push(Number(r.actual));});
+    plot("seasonality-chart", [{x:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], y:buckets.map(b=>b.length?b.reduce((a,v)=>a+v,0)/b.length:null), type:"bar", name:result.material, marker:{color:MATERIAL_COLORS[result.material] || "#d9a441"}}], `Mean weekly demand (${result.unit})`, {height:300,xTitle:"Calendar month"});
     const residuals = (result.holdouts[chosen] || []).map((row) => ({ date: row.date, residual: Number(row.actual) - Number(row.predicted) }));
     plot("forecast-residual-chart", [{ x: residuals.map((x)=>x.date), y: residuals.map((x)=>x.residual), type: "bar", name: "Residual", marker: { color: "#E76D68" } }], `Residual (${result.unit})`, { height: 190 });
   }
 
   async function renderForecasting() {
     if (!catalogCheck()) return;
-    const [qualityData, leaderboardData] = await Promise.all([
+    const [qualityData, leaderboardData, evaluation] = await Promise.all([
       api("/api/data/quality"),
       api("/api/forecasts/leaderboard"),
+      api("/api/forecasts/evaluation"),
     ]);
     const quality = qualityData.report || {};
     state.datasetCoverage = {
@@ -466,6 +506,7 @@
       observations: quality.row_count,
     };
     state.forecastLeaderboard = leaderboardData;
+    const summaryRows=(evaluation.selected_per_material || []).map(r=>`<tr><td>${esc(r.material)}</td><td>${esc(r.unit)}</td><td class="numeric">${qty(r.mae,2)}</td><td class="numeric">${qty(r.rmse,2)}</td><td class="numeric">${qty(r.wape_pct,2)}%</td><td class="numeric">${qty(r.bias,2)}</td></tr>`);
     const sites = activeSites();
     const siteId = String(state.forecastSelection?.site_id || selectedSiteId());
     const materials = activeMaterials();
@@ -484,10 +525,10 @@
         <div id="forecast-source-note" class="field-help">${esc(coverageLabel(state.datasetCoverage))} · ${qty(state.datasetCoverage?.observations,0)} source rows.</div>
         <div class="form-footer"><span class="field-help">Naive · Moving Average · Seasonal Naive · Multiple Linear Regression · Random Forest · XGBoost (when installed). Saved model outputs load without refitting.</span><button class="button primary" type="submit">Evaluate selected series</button></div>
        </form></div></section>
-       <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Evaluation protocol</h2><p class="panel-subtitle">Chronological holdout · past-only features</p></div>${badge(datasetSource)}</div><div class="panel-body"><ul class="info-list"><li>Three expanding-window rolling-origin folds select the model before the untouched final 16 weekly periods; no random shuffle.</li><li>Lag 1–4, rolling mean and rolling standard deviation use prior values only.</li><li>MAE, RMSE, R² (when defined) and WAPE describe the final holdout; model selection uses rolling-origin MAE only.</li><li>Holdout predictions, future periods, residuals and Random Forest importance are shown.</li><li>Saved artifacts are keyed to the current data hash and model version.</li><li>Future dates are anchored after the last Dataset observation, not shifted to today.</li></ul></div></section>
+       <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Evaluation protocol</h2><p class="panel-subtitle">Chronological holdout · past-only features</p></div>${badge(datasetSource)}</div><div class="panel-body"><ul class="info-list"><li>Three expanding-window rolling-origin folds select the model before the untouched final 16 weekly periods; no random shuffle.</li><li>Lag 1–4, rolling mean and rolling standard deviation use prior values only.</li><li>MAE, RMSE, bias, R² (when defined) and WAPE describe the final holdout; model selection uses rolling-origin MAE only.</li><li>Holdout predictions, future periods, residuals and Random Forest importance are shown.</li><li>Saved artifacts are keyed to the current data hash and model version.</li><li>Future dates are anchored after the last Dataset observation, not shifted to today.</li></ul></div></section>
       </div>
       <div id="forecast-output" style="margin-top:15px">${state.forecastResult ? forecastResultView(state.forecastResult) : emptyState("Loading saved model comparison…", "The selected default pair is evaluated as this page opens.")}</div>
-      <div id="forecast-leaderboard" style="margin-top:15px">${forecastLeaderboardView(state.forecastLeaderboard)}</div>`;
+      <section class="panel" style="margin-top:15px"><div class="panel-header"><div><h2 class="panel-title">Final-test performance by material</h2><p class="panel-subtitle">Validation-selected models. Overall macro WAPE: ${qty(evaluation.selected_macro_wape,2)}%. MAE, RMSE and bias stay in each material unit.</p></div></div><div class="panel-body">${table(["Material","Unit","MAE","RMSE","WAPE","Bias"],summaryRows)}</div></section><div id="forecast-leaderboard" style="margin-top:15px">${forecastLeaderboardView(state.forecastLeaderboard)}</div>`;
 
     $("#forecast-form").addEventListener("change", (event) => {
       state.forecastSelection = Object.fromEntries(new FormData(event.currentTarget).entries());
@@ -572,6 +613,11 @@
     state.replenishmentSelection = { site_id: siteId, material_id: materialId, lead_time_days: leadDefault, reorder_point_qty: reorderPoint };
     $("#repl-site").addEventListener("change", (event) => { state.siteId = event.target.value; state.replenishmentSelection = null; state.replenishmentResult = null; renderPage(); });
     $("#repl-material").addEventListener("change", (event) => { state.materialId = event.target.value; state.replenishmentSelection = null; state.replenishmentResult = null; renderPage(); });
+    if (result?.recommendation) {
+      const rec=result.recommendation;
+      $("#replenishment-output").insertAdjacentHTML("beforeend", `<section class="panel" style="margin-top:15px"><div class="panel-header"><h2 class="panel-title">On-hand stock against calculated thresholds</h2></div><div class="chart" id="stock-threshold-chart"></div><div class="chart-note">Safety stock = z × √(lead days × daily demand variance + daily mean² × lead-time variance). Min/max order target includes a one-week review period. Past fulfilled demand may understate requests during stockouts.</div></section>`);
+      plot("stock-threshold-chart", [{x:[result.material],y:[rec.current_stock],type:"bar",name:"On hand",marker:{color:MATERIAL_COLORS[result.material] || "#41b8aa"}}], `Stock (${result.unit})`, {height:300,xTitle:"Material",layout:{shapes:[{type:"line",xref:"paper",x0:0,x1:1,y0:rec.safety_stock_qty,y1:rec.safety_stock_qty,line:{color:"#e76d68",dash:"dot"}},{type:"line",xref:"paper",x0:0,x1:1,y0:rec.reorder_point_qty,y1:rec.reorder_point_qty,line:{color:"#d9a441",dash:"dash"}}],annotations:[{xref:"paper",x:1,y:rec.safety_stock_qty,text:"Safety stock",showarrow:false,yshift:10},{xref:"paper",x:1,y:rec.reorder_point_qty,text:"Forecast reorder point",showarrow:false,yshift:10}],yaxis:{title:{text:`Stock (${result.unit})`},range:[0,Math.max(rec.current_stock,rec.reorder_point_qty)*1.3+1],gridcolor:"#29302e"}}});
+    }
     if (result?.recommendation?.recommended_order_qty > 0 && !result.recommendation.capacity_conflict) {
       const supplierOptions = opt(state.suppliers, "id", (x) => x.name, "", "Select supplier");
       $("#replenishment-output").insertAdjacentHTML("beforeend", `<section class="form-panel" style="margin-top:12px"><div class="form-panel-header"><h2>Create purchase order</h2><p>Uses the displayed recommendation quantity and material unit. The order starts as Draft.</p></div><div class="form-panel-body"><div class="fields-grid cols-3"><div class="field"><label>Supplier</label><select id="recommendation-supplier">${supplierOptions}</select></div><div class="field"><label>Unit price (INR / ${esc(result.unit)})</label><input id="recommendation-price" type="number" min="0" step="0.01" value="${esc(result.recommendation.unit_price ?? 0)}"></div><div class="field"><label>Expected delivery</label><input id="recommendation-date" type="date" min="${todayString}"></div></div><button class="button primary" data-action="create-po-from-recommendation" data-site="${esc(siteId)}" data-material="${esc(materialId)}">Create PO for ${qty(result.recommendation.recommended_order_qty)} ${esc(result.unit)}</button></div></section>`);
@@ -618,7 +664,7 @@
   }
 
   async function renderReports() {
-    const [qualityData, imports, dashboard] = await Promise.all([api("/api/data/quality"), api("/api/data/imports"), api("/api/dashboard")]);
+    const [qualityData, imports, dashboard, projectContext] = await Promise.all([api("/api/data/quality"), api("/api/data/imports"), api("/api/dashboard"), api("/api/data/project-context")]);
     const r = qualityData.report || {};
     const counts = Object.entries(r.event_type_counts || {}).map(([kind, count]) => `<tr><td>${esc(kind.replaceAll("_", " "))}</td><td class="numeric">${qty(count, 0)}</td></tr>`);
     const runs = (imports.items || []).map((item) => `<tr><td>${esc(item.file_name)}</td><td>${statusPill(item.status)}</td><td class="numeric">${qty(item.total_rows, 0)}</td><td>${esc(String(item.imported_at || "").slice(0, 10))}</td></tr>`);
@@ -628,10 +674,13 @@
       ["Purchase register", "/api/reports/ledger.csv"],
       ["Forecast summary", "/api/reports/forecast-metadata.csv"],
     ].map(([label, url]) => `<a class="button" href="${url}" download>${esc(label)} CSV</a>`).join("");
+    const projectArchetypes = (projectContext.archetypes || []).map((item) => `<article class="project-reference-card"><strong>${esc(item.type)}</strong><div class="muted">${esc(item.demand_pattern)}</div></article>`).join("");
+    const projectReferences = (projectContext.public_projects || []).map((item) => `<article class="project-reference-card"><strong>${esc(item.name)}</strong><div class="muted">${esc(item.type)} · ${esc(item.period_note)}</div><a href="${esc(item.source_url)}" target="_blank" rel="noopener noreferrer">${esc(item.source_title)} ↗</a></article>`).join("");
     pageView.innerHTML = `${heading("reports", "DATA QUALITY + REPORTS")}
       <div class="kpi-grid">${card("Ledger events", qty(r.row_count, 0), "Loaded baseline records")}${card("Sites / materials", `${r.site_count || 0} / ${r.material_count || 0}`, "Active ledger coverage", "teal-top")}${card("Coverage", r.date_min ? `${esc(String(r.date_min).slice(0,10))} → ${esc(String(r.date_max).slice(0,10))}` : "Unavailable", "Calendar dates")}${card("Entries added since load", qty(r.entries_added_since_load || 0, 0), "Since baseline load", "teal-top")}</div>
       <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Ledger checks</h2><p class="panel-subtitle">Counts, units, and event categories for the loaded records.</p></div></div><div class="panel-body"><div class="kpi-grid">${card("Unique event IDs", qty(r.unique_event_ids,0), r.unique_event_ids === r.row_count ? "Pass" : "Check")}${card("Unit consistency", r.unit_consistency_pass ? "Pass" : "Check", "One unit per material")}${card("Stock roll-forward", r.stock_reconciles_pass ? "Pass" : "Check", "No negative balances")}${card("Stock value", money(dashboard.summary?.recorded_stock_value_inr || 0), "Weighted-average valuation")}${card("Gross margin", money(dashboard.summary?.gross_margin_inr || 0), "Baseline sales")}</div>${table(["Event type", "Records"], counts, "No ledger events", "")}</div></section>
       <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Download reports</h2><p class="panel-subtitle">Reports are calculated from the loaded ledger and current records.</p></div></div><div class="panel-body"><div class="button-row">${reportLinks}</div></div></section>
+      <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Dehradun project context</h2><p class="panel-subtitle">Publicly documented local building work and project types for context.</p></div><span class="inline-code">REFERENCE ONLY</span></div><div class="panel-body"><p class="method-box">${esc(projectContext.notice || "Public project references are separate from ledger activity.")}</p><div class="project-reference-list">${projectArchetypes}</div><div class="project-reference-list" style="margin-top:14px">${projectReferences}</div></div></section>
       <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Baseline load</h2><p class="panel-subtitle">Ledger coverage 2024-04-01 to 2026-07-02.</p></div></div><div class="panel-body">${table(["File", "Status", "Rows", "Loaded"], runs, "Baseline has not loaded", "Initialize the database from the committed ledger.")}</div></section>
       <p class="muted">Data through 2 Jul 2026. Entries added after the baseline load are included in operational records and excluded from model training.</p>`;
   }
@@ -689,7 +738,8 @@
       pageView.innerHTML = `${heading(state.page)}<div class="error-state"><strong>Unable to load ${esc(PAGE_META[state.page]?.title || "page")}</strong><br>${esc(error.message || "Unexpected error")}</div><div style="margin-top:12px"><button class="button" data-action="retry-page">Retry</button></div>`;
     } finally {
       setBusy(false);
-      $$(".nav-item").forEach((button) => button.classList.toggle("active", button.dataset.page === state.page));
+      $$(".nav-item").forEach((button) => { button.classList.toggle("active", button.dataset.page === state.page); button.setAttribute("aria-current", button.dataset.page === state.page ? "page" : "false"); });
+      $$(".field", pageView).forEach((field,i)=>{ const label=field.querySelector("label"); const input=field.querySelector("input,select,textarea"); if(label && input){if(!input.id) input.id=`field-${state.page}-${i}`; label.htmlFor=input.id;} });
       $("#crumb-page").textContent = PAGE_META[state.page]?.crumb || "DASHBOARD";
     }
   }

@@ -11,7 +11,7 @@ from inventory_app.data_quality import history_to_frame
 from inventory_app.models import Material, ProjectSite, SalesRecord
 
 ForecastSource = Literal["auto", "historical_csv", "operational_sales"]
-MIN_OPERATIONAL_SALES_PERIODS = {"weekly": 26, "monthly": 18}
+MIN_OPERATIONAL_SALES_PERIODS = {"weekly": 52, "monthly": 18}
 
 
 class ForecastSourceError(ValueError):

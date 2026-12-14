@@ -16,7 +16,10 @@ from inventory_app.data_quality import history_to_frame
 from inventory_app.inventory import local_today
 from inventory_app.models import Customer, Material, ProjectSite, ReorderRule, SalesRecord
 from inventory_app.reports import current_inventory_report
-from inventory_app.risk import calculate_inventory_risk, material_order_parameters
+from inventory_app.risk import observed_variability, calculate_inventory_risk, material_order_parameters
+
+from inventory_app.forecasting import load_committed_assessment
+from inventory_app.procurement import eligible_incoming_for_material
 
 router = APIRouter(prefix="/api", tags=["dashboard"])
 
@@ -83,6 +86,19 @@ def dashboard(
             stock = getattr(balance, "current_usable_stock", None) if balance else None
             rule = rules.get((site.id, material.id))
             lead = (rule.lead_time_days if rule and rule.lead_time_days is not None else material.default_lead_time_days)
+            assessment = load_committed_assessment(historical, site=site.identifier, material=material.name,
+                                                   frequency="weekly", horizon_days=int(lead or 7))
+            lower = upper = None
+            basis = "Recent complete-week mean fallback (saved forecast unavailable)"
+            if assessment is not None:
+                chosen = assessment["best_model"]
+                forecast = assessment["forecasts"][chosen]
+                demand = float(forecast["forecast"].mean())
+                lower = float(forecast["lower"].mean()) if "lower" in forecast else None
+                upper = float(forecast["upper"].mean()) if "upper" in forecast else None
+                basis = f"Validation-selected {chosen}"
+            incoming = sum(float(row["quantity"]) for row in eligible_incoming_for_material(session, site.id, material.id)
+                           if row.get("expected_date") and today <= row["expected_date"] <= today + timedelta(days=int(lead or 0)))
             params = material_order_parameters(material.name, unit_price_inr=material.benchmark_unit_price_inr)
             risk = calculate_inventory_risk(
                 on_hand_stock=stock,
@@ -94,7 +110,8 @@ def dashboard(
                 pack_size=rule.order_multiple if rule and rule.order_multiple else params["pack_size"],
                 minimum_order_qty=rule.minimum_order_qty if rule and rule.minimum_order_qty else material.minimum_order_qty or 0,
                 service_level=0.95,
-                as_of=today,
+                as_of=today, incoming_qty=incoming, interval_lower_weekly=lower, interval_upper_weekly=upper,
+                **observed_variability(session, site.id, material.id, today),
             )
             risk_rows.append({
                 "site": site.identifier,
@@ -108,7 +125,8 @@ def dashboard(
                 "days_of_cover": risk["days_of_cover"],
                 "suggestion": risk["suggestion"]["action"],
                 "suggested_qty": risk["suggestion"]["quantity"],
-                "demand_basis": "4-week naive mean; error sigma from recent one-step changes",
+                "demand_basis": basis,
+                "safety_stock": risk["safety_stock"], "forecast_reorder_point": risk["reorder_point"],
             })
     risk_counts = {level: sum(row["risk_level"] == level for row in risk_rows) for level in ("HIGH", "MEDIUM", "LOW")}
     risk_rows.sort(key=lambda row: ({"HIGH": 0, "MEDIUM": 1, "LOW": 2}[row["risk_level"]], row["site"], row["material"]))
@@ -188,6 +206,7 @@ def dashboard(
 
     historical = history_to_frame(session)
     historical_trend = []
+    historical_by_material = []
     historical_coverage = None
     if not historical.empty:
         filtered_history = historical.copy()
@@ -203,10 +222,21 @@ def dashboard(
                 "observations": int(len(filtered_history)),
             }
             aggregated = aggregate_consumption(filtered_history, "Monthly")
-            historical_trend = [
-                {"period": pd.Timestamp(row.period).date().isoformat(), "quantity": float(row.consumption_qty), "unit": selected_material.unit if selected_material else "units"}
-                for row in aggregated.itertuples(index=False)
-            ]
+            if selected_material is not None:
+                material_aggregate = aggregated.groupby("period", as_index=False)["consumption_qty"].sum()
+                historical_trend = [
+                    {"period": pd.Timestamp(row.period).date().isoformat(), "quantity": float(row.consumption_qty), "unit": selected_material.unit}
+                    for row in material_aggregate.itertuples(index=False)
+                ]
+            else:
+                materials_by_period = aggregated.groupby(["material", "unit", "period"], as_index=False)["consumption_qty"].sum()
+                historical_by_material = [
+                    {"material": str(name), "unit": str(unit), "points": [
+                        {"period": pd.Timestamp(row.period).date().isoformat(), "quantity": float(row.consumption_qty)}
+                        for row in group.itertuples(index=False)
+                    ]}
+                    for (name, unit), group in materials_by_period.groupby(["material", "unit"], sort=True)
+                ]
 
     sales_trend = []
     for sale, _, _, _ in sales_rows:
@@ -259,11 +289,12 @@ def dashboard(
         },
         "alerts": alerts,
         "inventory_risk": risk_rows,
-        "inventory_risk_method": "Past-only baseline: mean of last four observed weekly consumptions; sigma from recent one-step changes; 95% service target. Missing physical stock or lead time is High risk.",
+        "inventory_risk_method": "Validation-selected saved forecast; measured daily demand and receipt lead-time variance; 95% service target and one-week min/max policy. Configured manual alerts are separate.",
         "top_materials": top_materials,
         "historical_consumption_source": "Doon Ridge Materials Ledger",
         "historical_coverage": historical_coverage,
         "historical_consumption_trend": historical_trend,
+        "historical_consumption_by_material": historical_by_material,
         "operational_sales_revenue_trend": sales_trend,
         "source_separation_note": "Doon Ridge Materials Ledger observations and operational sales are returned as separate series and are never combined.",
     }

@@ -23,6 +23,19 @@
   text-rendering: optimizeLegibility;
 }
 * { box-sizing: border-box; }
+.scenario-notice { display:flex; flex-wrap:wrap; gap:8px 16px; padding:10px 30px; color:var(--amber); border-bottom:1px solid var(--line); font-size:11px; letter-spacing:.04em; }
+.scenario-notice span { color:var(--body); letter-spacing:normal; }
+.scenario-notice strong { font-weight:700; }
+.project-reference-list { display:grid; gap:8px; }
+.project-reference-card { display:grid; gap:6px; padding:12px; border:1px solid var(--line); border-radius:6px; background:var(--surface-soft); }
+.project-reference-card a { width:fit-content; color:var(--amber); font-size:11px; }
+.project-reference-card a:hover { text-decoration:underline; }
+.skip-link { position:fixed; top:-60px; left:12px; z-index:100; padding:12px; background:var(--amber); color:var(--canvas); }
+.skip-link:focus { top:10px; }
+:focus-visible { outline:2px solid var(--amber); outline-offset:3px; }
+.table-wrap:focus-visible { outline-offset:-2px; }
+td.numeric, th.numeric { font-variant-numeric:tabular-nums; text-align:right; }
+@media (max-width: 640px) { .scenario-notice { padding:10px 16px; font-size:10px; } .chart { min-width:0; } }
 html { min-width: 320px; min-height: 100%; background: var(--canvas); }
 body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas); font-size: 12px; }
 button, input, select, textarea { font: inherit; }
@@ -206,6 +219,16 @@ pre.code-preview { max-height: 260px; overflow: auto; margin: 0; padding: 12px; 
 .chart-wrap { min-width: 0; padding: 8px 9px 0; }
 .chart { width: 100%; min-height: 210px; }
 .chart-note { padding: 0 15px 14px; color: #717b76; font-size: 9px; line-height: 1.5; }
+.table-disclosure { margin-top: 8px; border-top: 1px solid #2d3531; }
+.table-disclosure > summary { padding: 9px 2px 3px; color: #c5cec7; font-size: 9px; font-weight: 650; cursor: pointer; }
+.table-disclosure[open] > summary { margin-bottom: 8px; color: var(--amber); }
+.panel-details > summary { list-style: none; cursor: pointer; }
+.panel-details > summary::-webkit-details-marker { display: none; }
+.panel-details > summary::after { content: "+"; flex: 0 0 auto; margin-left: 12px; color: var(--amber); font-size: 16px; line-height: 1; }
+.panel-details[open] > summary::after { content: "−"; }
+.panel-details > summary > span:first-child { display: grid; gap: 4px; }
+.panel-details > summary > span:first-child .panel-subtitle { display: block; }
+.chart { min-height: 190px; }
 .stack { display: grid; gap: 12px; }
 .hidden { display: none !important; }
 .best-model-row td { background: rgba(65,184,170,.075); }

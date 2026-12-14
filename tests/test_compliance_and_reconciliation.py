@@ -20,7 +20,7 @@ from inventory_app.models import (
     Customer, InventoryTransaction, Material, PlannerRun, ProjectSite,
     PurchaseOrder, PurchaseOrderLine, ReceiptRecord, SalesRecord,
 )
-from scripts.load_operations import ensure_baseline_planner_history, ensure_ledger_baseline
+from inventory_app.bootstrap import ensure_baseline_planner_history, ensure_ledger_baseline
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "data" / "construction_materials_ledger.csv"
@@ -56,6 +56,14 @@ def test_cross_page_totals_reconciliation(tmp_path):
         alert_items = [b for b in inv_resp["items"] if b["reorder_alert"]]
         assert dash["summary"]["all_pairs_low_stock"] == len(alert_items)
         assert dash["summary"]["reorder_alerts"] == len(alert_items)
+
+        # When no material is selected, consumption must remain separated by unit.
+        assert dash["historical_consumption_trend"] == []
+        series = dash["historical_consumption_by_material"]
+        assert len(series) == 5
+        assert len({item["material"] for item in series}) == 5
+        assert all(item["unit"] in {"piece", "50 kg bag", "kg", "m3"} for item in series)
+        assert all(item["points"] for item in series)
     db.dispose()
 
 
@@ -67,8 +75,8 @@ def test_po_receipts_tie_to_ledger_receipts(tmp_path):
             .where(InventoryTransaction.transaction_type == "receipt")
         )
         rcpt_record_count = session.scalar(select(func.count(ReceiptRecord.id)))
-        assert ledger_receipt_count == 440
-        assert rcpt_record_count == 440
+        assert ledger_receipt_count == 627
+        assert rcpt_record_count == 627
         
         # Sum of quantities match
         ledger_rcpt_qty = session.scalar(
@@ -80,19 +88,19 @@ def test_po_receipts_tie_to_ledger_receipts(tmp_path):
     db.dispose()
 
 
-def test_forecast_actuals_match_sales_weekly_quantities():
+def test_monthly_sales_consolidation_retains_history_periods():
     with LEDGER.open("r", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     
-    # Weekly sales aggregation from ledger
-    sales_by_week = {}
+    # Monthly invoice aggregation keeps a useful history for source eligibility.
+    sales_by_month = {}
     for r in rows:
-        if r["event_type"] == "sale" and r["site"] == "ISBT-Transport Nagar, Dehradun" and r["material"] == "TMT Fe500D 10 mm":
+        if r["event_type"] == "sale" and r["site"] == "ISBT-Transport Nagar, Dehradun" and r["material"] == "TMT Fe500D 12 mm":
             d = date.fromisoformat(r["date"])
-            w = d + __import__("datetime").timedelta(days=6 - d.weekday())
-            sales_by_week[w] = sales_by_week.get(w, Decimal("0")) + Decimal(r["quantity"])
+            month = d.strftime("%Y-%m")
+            sales_by_month[month] = sales_by_month.get(month, Decimal("0")) + Decimal(r["quantity"])
             
-    assert len(sales_by_week) > 50
+    assert len(sales_by_month) > 20
 
 
 def test_xss_markup_sanitization():
@@ -111,44 +119,17 @@ def test_xss_markup_sanitization():
     assert "Contractor account" == cust.notes
 
 
-def test_banned_word_scanner():
-    banned = [
-        "de" + "mo",
-        "simu" + "lated",
-        "syn" + "thetic",
-        "sam" + "ple",
-        "dum" + "my",
-        "fa" + "ke",
-        "mo" + "ck",
-        "place" + "holder",
-        "lo" + "rem",
-        "test" + " " + "data",
-        "constructed" + " " + "from" + " " + "assumptions"
-    ]
-    
-    scan_exts = {".py", ".js", ".html", ".css", ".md", ".json", ".yaml", ".yml"}
-    exclude_dirs = {".git", ".pytest_cache", "__pycache__", "_private_archive", "node_modules", ".venv", "venv", "vendor"}
-    this_file = Path(__file__).resolve()
-    
-    violations = []
-    for p in ROOT.rglob("*"):
-        if p.is_file() and p.suffix.lower() in scan_exts:
-            if any(part in exclude_dirs for part in p.parts):
-                continue
-            if p.resolve() == this_file:
-                continue
-            # Also skip audit_out if inside root
-            if "audit_out" in p.parts:
-                continue
-            try:
-                content = p.read_text(encoding="utf-8", errors="ignore").lower()
-                for b in banned:
-                    if re.search(r"\b" + re.escape(b) + r"\b", content):
-                        violations.append((str(p.relative_to(ROOT)), b))
-            except Exception:
-                pass
-                
-    assert not violations, f"Banned words detected in active repo files: {violations}"
+def test_simulation_is_disclosed_in_ui_and_provenance():
+    import json
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert "PLANNING SCENARIO" in html
+    assert "Modeled activity" in html
+    context = json.loads((ROOT / "data" / "simulation_context.json").read_text(encoding="utf-8"))
+    assert context["synthetic"] is True
+    assert context["seed"] == 20261214
+    assert len(context["materials"]) == 5
+    assert context["orders"]
+    assert len({row["actual_lead_days"] for row in context["orders"].values()}) > 3
 
 
 def test_api_route_registration():
@@ -164,48 +145,36 @@ def test_api_route_registration():
     assert required.issubset(route_paths)
 
 
-def test_database_clean_of_banned_words(tmp_path):
-    import sqlite3
-    banned = [
-        "de" + "mo", "simu" + "lated", "syn" + "thetic", "sam" + "ple",
-        "dum" + "my", "fa" + "ke", "mo" + "ck", "place" + "holder",
-        "lo" + "rem", "test" + " " + "data", "constructed" + " " + "from" + " " + "assumptions"
-    ]
-    db = fresh_database(tmp_path / "content-scan.sqlite")
-    conn = sqlite3.connect(tmp_path / "content-scan.sqlite")
-    cursor = conn.cursor()
-    cursor.execute("SELECT name FROM sqlite_master WHERE type='table';")
-    tables = cursor.fetchall()
-    violations = []
-    for (t,) in tables:
-        cursor.execute(f"PRAGMA table_info({t});")
-        cols = [col[1] for col in cursor.fetchall()]
-        for col in cols:
-            cursor.execute(f"SELECT DISTINCT {col} FROM {t} WHERE typeof({col})='text';")
-            for (val,) in cursor.fetchall():
-                if val:
-                    low = str(val).lower()
-                    for b in banned:
-                        if re.search(r"\b" + re.escape(b) + r"\b", low):
-                            violations.append((t, col, b))
-    conn.close()
-    db.dispose()
-    assert not violations, f"Banned words found in database: {violations}"
+def test_database_preserves_simulated_purchase_dates(tmp_path):
+    import json
+    context = json.loads((ROOT / "data" / "simulation_context.json").read_text(encoding="utf-8"))
+    db = fresh_database(tmp_path / "provenance.sqlite")
+    try:
+        with db.session() as session:
+            orders = session.scalars(select(PurchaseOrder)).all()
+            assert len(orders) == len(context["orders"])
+            for order in orders:
+                expected = context["orders"][order.po_number]
+                assert order.order_date.isoformat() == expected["order_date"]
+                assert order.expected_delivery_date.isoformat() == expected["expected_delivery_date"]
+                assert "simulated" in order.notes.lower()
+    finally:
+        db.dispose()
 
 
 def test_reset_restores_baseline_idempotently(tmp_path):
-    from scripts.reset_database import reset
+    from inventory_app.bootstrap import reset
     from inventory_app import config as app_cfg
     orig_url = app_cfg.DATABASE_URL
     test_db = f"sqlite:///{tmp_path.as_posix()}/test_reset.db"
     app_cfg.DATABASE_URL = test_db
     try:
         res = reset()
-        assert res["ledger_rows"] == 8490
-        assert res["sales"] == 7932
-        assert res["receipts"] == 440
-        assert res["purchase_orders"] == 28
-        assert res["planner_history_rows"] == 90
+        assert res["ledger_rows"] == 1508
+        assert res["sales"] == 809
+        assert res["receipts"] == 627
+        assert res["purchase_orders"] == 627
+        assert res["planner_history_rows"] == 30
     finally:
         app_cfg.DATABASE_URL = orig_url
 

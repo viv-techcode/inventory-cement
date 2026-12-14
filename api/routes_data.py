@@ -1,6 +1,9 @@
 """Inspection routes for the fixed baseline ledger and its load history."""
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -10,6 +13,15 @@ from inventory_app.data_quality import build_data_quality_report, history_to_fra
 from inventory_app.models import ImportRun, InventoryTransaction, Material, ProjectSite, RejectedRow
 
 router = APIRouter(prefix="/api", tags=["data"])
+
+
+@router.get("/data/project-context")
+def project_context():
+    """Publicly sourced construction context, kept separate from ledger records."""
+    path = Path(__file__).resolve().parents[1] / "data" / "dehradun_project_context.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 @router.get("/data/quality")
 def data_quality(session: Session = Depends(get_session)):
     baseline = session.execute(

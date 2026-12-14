@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from functools import lru_cache
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -23,13 +24,12 @@ from inventory_app import config
 from inventory_app.config import get_artifacts_dir
 from inventory_app.database import Database
 from inventory_app.models import ForecastArtifact, Material, ProjectSite, utc_now
-from inventory_app.pooled_forecasting import build_pooled_frame as pooled_feature_frame, inverse_target_transform
 
-MODEL_VERSION = "1.5"
-FEATURE_CONFIG = {"lags": [1, 2, 3, 4], "rolling_window": 4, "features_use_past_only": True}
+MODEL_VERSION = "1.8"
+FEATURE_CONFIG = {"lags": [1, 2, 3, 4], "rolling_window": 4, "features_use_past_only": True, "calendar": ["week_sin", "week_cos", "monsoon", "post_monsoon"], "selection_metric": "validation_wape_pct", "ml_minimum_relative_improvement_pct": 5}
 POOLED_MODEL_VERSION = "2.0-global"
 BASE_MODELS = ("Naive", "Moving Average", "Seasonal Naive", "Multiple Linear Regression", "Random Forest")
-# The supplied series are observed about every 6–7 days; allow at most one
+# The supplied series are observed about every 6â€“7 days; allow at most one
 # expected weekly interval before current lead-time demand is considered stale.
 MAX_REPLENISHMENT_SOURCE_AGE_DAYS = 7
 MAX_WEEKLY_FORECAST_HORIZON_DAYS = 90
@@ -162,6 +162,11 @@ def prepare_series(
         subset["period"] = subset["date"].dt.to_period("M")
         freq = "M"
         season = 12
+    # A partial terminal week is not a complete weekly target.
+    if frequency == "weekly" and not subset.empty:
+        latest = subset["date"].max()
+        if latest.weekday() != 6:
+            subset = subset.loc[subset["period"] < latest.to_period("W-SUN")]
     aggregated = subset.groupby("period")["consumption_qty"].sum().sort_index()
     if aggregated.empty:
         raise ForecastUnavailable("There are no usable dated consumption observations.")
@@ -213,7 +218,7 @@ def prepare_series(
     )
 
 
-def feature_row(past_values: np.ndarray | list[float], *, window: int = 4) -> np.ndarray | None:
+def feature_row(past_values: np.ndarray | list[float], *, window: int = 4, target_date=None) -> np.ndarray | None:
     """Build lag/rolling features using only the observations strictly before prediction time."""
     values = np.asarray(past_values, dtype=float)
     if len(values) < window:
@@ -222,14 +227,19 @@ def feature_row(past_values: np.ndarray | list[float], *, window: int = 4) -> np
     if not np.isfinite(tail).all():
         return None
     lags = tail[::-1]
-    return np.concatenate([lags, np.array([tail.mean(), tail.std(ddof=0)], dtype=float)])
+    calendar = []
+    if target_date is not None:
+        target = pd.Timestamp(target_date)
+        week = int(target.isocalendar().week)
+        calendar = [np.sin(2*np.pi*week/52.18), np.cos(2*np.pi*week/52.18), float(target.month in (6,7,8,9)), float(target.month in (10,11))]
+    return np.concatenate([lags, np.array([tail.mean(), tail.std(ddof=0), *calendar], dtype=float)])
 
 
-def training_matrix(values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def training_matrix(values: np.ndarray, dates=None) -> tuple[np.ndarray, np.ndarray]:
     x_rows: list[np.ndarray] = []
     y_rows: list[float] = []
     for index in range(4, len(values)):
-        features = feature_row(values[:index])
+        features = feature_row(values[:index], target_date=dates[index] if dates is not None else None)
         target = values[index]
         if features is not None and np.isfinite(target):
             x_rows.append(features)
@@ -274,7 +284,7 @@ def _last_valid(values: list[float] | np.ndarray, default: float = 0.0) -> float
     return default
 
 
-def _predict_next(name: str, context: list[float], estimator: Any, seasonal_period: int) -> float:
+def _predict_next(name: str, context: list[float], estimator: Any, seasonal_period: int, target_date=None) -> float:
     fallback = _last_valid(context)
     if name == "Naive":
         return max(0.0, fallback)
@@ -286,27 +296,27 @@ def _predict_next(name: str, context: list[float], estimator: Any, seasonal_peri
         if candidate >= 0 and np.isfinite(context[candidate]):
             return max(0.0, float(context[candidate]))
         return max(0.0, fallback)
-    features = feature_row(context)
+    features = feature_row(context, target_date=target_date)
     if features is None or estimator is None:
         return max(0.0, fallback)
     value = float(estimator.predict(features.reshape(1, -1))[0])
     return max(0.0, value)
 
 
-def _recursive_predict(name: str, initial_values: np.ndarray, estimator: Any, steps: int, season: int) -> np.ndarray:
+def _recursive_predict(name: str, initial_values: np.ndarray, estimator: Any, steps: int, season: int, dates=None) -> np.ndarray:
     context = [float(v) for v in initial_values]
     predictions: list[float] = []
-    for _ in range(steps):
-        prediction = _predict_next(name, context, estimator, season)
+    for i in range(steps):
+        prediction = _predict_next(name, context, estimator, season, dates[i] if dates is not None else None)
         predictions.append(prediction)
         context.append(prediction)
     return np.asarray(predictions, dtype=float)
 
 
-def _fit_full_estimator(name: str, values: np.ndarray):
+def _fit_full_estimator(name: str, values: np.ndarray, dates=None):
     if name in {"Naive", "Moving Average", "Seasonal Naive"}:
         return None
-    x_all, y_all = training_matrix(values)
+    x_all, y_all = training_matrix(values, dates)
     if len(y_all) < 8:
         raise ForecastUnavailable(f"Only {len(y_all)} valid lagged training rows are available; at least 8 are required.")
     estimator = _create_estimator(name)
@@ -348,47 +358,78 @@ def _calculate_metrics(
         scale = float(np.mean(naive_differences)) if len(naive_differences) else 0.0
         if scale > 1e-12:
             mase = mae / scale
-    return {"mae": mae, "rmse": rmse, "r2": r2, "wape_pct": wape, "mase": mase, "evaluation_observations": int(len(y_true))}
+    return {"bias": float(errors.mean()), "mae": mae, "rmse": rmse, "r2": r2, "wape_pct": wape, "mase": mase, "evaluation_observations": int(len(y_true))}
 
 
-def _rolling_backtest_errors(name: str, values: np.ndarray, season: int) -> list[float]:
-    """Collect absolute errors from three expanding origins before the final holdout."""
+def _rolling_backtest_predictions(name: str, values: np.ndarray, season: int, dates=None) -> tuple[np.ndarray, np.ndarray]:
+    """Return predictions and actuals from three expanding origins before the final holdout."""
     n = len(values)
     first_origin = max(18, int(math.floor(n * 0.55)))
     final_origin = max(first_origin + 3, int(math.floor(n * 0.80)))
     origins = np.linspace(first_origin, final_origin, num=4, dtype=int)[:-1]
-    errors: list[float] = []
+    actuals: list[float] = []
+    predictions: list[float] = []
     for origin, next_origin in zip(origins, [*origins[1:], final_origin]):
         if next_origin <= origin:
             continue
         train = values[:origin]
         try:
-            estimator = _fit_full_estimator(name, train)
-            predicted = _recursive_predict(name, train, estimator, next_origin - origin, season)
+            estimator = _fit_full_estimator(name, train, dates[:origin] if dates is not None else None)
+            predicted = _recursive_predict(name, train, estimator, next_origin - origin, season, dates[origin:next_origin] if dates is not None else None)
             actual = values[origin:next_origin]
             mask = np.isfinite(actual) & np.isfinite(predicted)
-            errors.extend(np.abs(predicted[mask] - actual[mask]).tolist())
+            actuals.extend(actual[mask].tolist())
+            predictions.extend(predicted[mask].tolist())
         except Exception:
             continue
-    if not errors:
+    if not actuals:
         raise ForecastUnavailable("No usable rolling-origin backtest windows were available.")
-    return errors
+    return np.asarray(actuals, dtype=float), np.asarray(predictions, dtype=float)
 
 
-def _rolling_backtest_mae(name: str, values: np.ndarray, season: int) -> float:
+def _rolling_backtest_errors(name: str, values: np.ndarray, season: int, dates=None) -> list[float]:
+    """Collect absolute errors from three expanding origins before the final holdout."""
+    actual, predicted = _rolling_backtest_predictions(name, values, season, dates)
+    return np.abs(predicted - actual).tolist()
+
+
+def _rolling_backtest_mae(name: str, values: np.ndarray, season: int, dates=None) -> float:
     """Mean absolute error across the same pre-holdout rolling origins."""
-    return float(np.mean(_rolling_backtest_errors(name, values, season)))
+    return float(np.mean(_rolling_backtest_errors(name, values, season, dates)))
+
+
+def _rolling_backtest_wape(name: str, values: np.ndarray, season: int, dates=None) -> float:
+    """Compute WAPE over validation actuals, matching the headline evaluation metric."""
+    actual, predicted = _rolling_backtest_predictions(name, values, season, dates)
+    denominator = float(np.abs(actual).sum())
+    if denominator <= 1e-12:
+        return float("inf")
+    return float(np.abs(predicted - actual).sum() / denominator * 100.0)
 
 
 def _select_best_model(metrics: list[dict[str, Any]]) -> tuple[str, str | None]:
     eligible = [row for row in metrics if row["status"] == "available" and row.get("selection_mae") is not None]
     if not eligible:
         raise ForecastUnavailable("No model has a usable rolling-origin selection score.")
-    best = min(eligible, key=lambda row: (row["selection_mae"], row["model"]))
+    metric_key = "selection_wape_pct" if all(row.get("selection_wape_pct") is not None for row in eligible) else "selection_mae"
+    best = min(eligible, key=lambda row: (row[metric_key], row["model"]))
     naive = next((row for row in eligible if row["model"] == "Naive"), None)
     ml_names = {"Multiple Linear Regression", "Random Forest", "XGBoost", "Pooled MLR", "Pooled Random Forest", "Pooled XGBoost"}
-    if best["model"] in ml_names and naive and best["selection_mae"] >= naive["selection_mae"]:
-        return "Naive", "ML did not beat Naive on the pre-holdout rolling-origin MAE; Naive selected for this series."
+    insufficient_ml_gain = (
+        best[metric_key] > naive[metric_key] * 0.95
+        if metric_key == "selection_wape_pct"
+        else best[metric_key] >= naive[metric_key]
+    )
+    if best["model"] in ml_names and naive and insufficient_ml_gain:
+        baselines = [row for row in eligible if row["model"] not in ml_names]
+        if baselines:
+            fallback = min(baselines, key=lambda row: (row[metric_key], row["model"]))
+            reason = (
+                "ML did not clear a 5% validation WAPE improvement hurdle over Naive; the best simple baseline was selected."
+                if metric_key == "selection_wape_pct"
+                else "ML did not beat Naive on the pre-holdout rolling-origin MAE; the best simple baseline was selected."
+            )
+            return fallback["model"], reason
     return best["model"], None
 
 
@@ -444,6 +485,7 @@ def evaluate_model_suite(
     future_frames: dict[str, pd.DataFrame] = {}
     payloads: dict[str, dict[str, Any]] = {}
     holdout_frames: dict[str, pd.DataFrame] = {}
+    validation_predictions: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     for name in names:
         failure: str | None = None
         if name == "Seasonal Naive" and int(np.isfinite(train_values).sum()) < season:
@@ -452,15 +494,24 @@ def evaluate_model_suite(
         try:
             if failure:
                 raise ForecastUnavailable(failure)
-            estimator = _fit_full_estimator(name, train_values)
-            holdout = _recursive_predict(name, train_values, estimator, len(actual_test), season)
+            estimator = _fit_full_estimator(name, train_values, series.dates[:split])
+            holdout = _recursive_predict(name, train_values, estimator, len(actual_test), season, series.dates[split:])
             evaluated = _calculate_metrics(actual_test, holdout, training_values=train_values, seasonal_period=season)
-            selection_mae = _rolling_backtest_mae(name, values[:split], season)
+            scored_horizon = min(total_horizon, len(actual_test))
+            horizon_evaluated = _calculate_metrics(
+                actual_test[:scored_horizon], holdout[:scored_horizon],
+                training_values=train_values, seasonal_period=season,
+            )
+            validation_actual, validation_predicted = _rolling_backtest_predictions(name, values[:split], season, series.dates[:split])
+            validation_predictions[name] = (validation_actual, validation_predicted)
+            selection_mae = float(np.abs(validation_predicted - validation_actual).mean())
+            validation_denominator = float(np.abs(validation_actual).sum())
+            selection_wape = float(np.abs(validation_predicted - validation_actual).sum() / validation_denominator * 100.0) if validation_denominator > 1e-12 else None
             if name in {"Multiple Linear Regression", "Random Forest", "XGBoost"}:
-                final_estimator = _fit_full_estimator(name, values)
+                final_estimator = _fit_full_estimator(name, values, series.dates)
             else:
                 final_estimator = None
-            forecast_values = _recursive_predict(name, values, final_estimator, total_horizon, season)
+            forecast_values = _recursive_predict(name, values, final_estimator, total_horizon, season, future_dates(series, total_horizon))
             dates = future_dates(series, total_horizon)
             forecast = pd.DataFrame({"date": dates, "forecast": forecast_values})
             future_frames[name] = forecast
@@ -471,7 +522,13 @@ def evaluate_model_suite(
                     "model": name,
                     "status": "available",
                     **evaluated,
+                    "horizon_days": horizon_days,
+                    "horizon_periods": scored_horizon,
+                    "horizon_mae": horizon_evaluated["mae"],
+                    "horizon_rmse": horizon_evaluated["rmse"],
+                    "horizon_wape_pct": horizon_evaluated["wape_pct"],
                     "selection_mae": selection_mae,
+                    "selection_wape_pct": selection_wape,
                     "training_observations": int(np.isfinite(train_values).sum()),
                     "test_start": series.dates[split].date().isoformat(),
                     "test_end": series.dates[-1].date().isoformat(),
@@ -501,7 +558,13 @@ def evaluate_model_suite(
                     "rmse": None,
                     "r2": None,
                     "wape_pct": None,
+                    "horizon_days": horizon_days,
+                    "horizon_periods": min(total_horizon, len(actual_test)),
+                    "horizon_mae": None,
+                    "horizon_rmse": None,
+                    "horizon_wape_pct": None,
                     "selection_mae": None,
+                    "selection_wape_pct": None,
                     "evaluation_observations": int(np.isfinite(actual_test).sum()),
                     "training_observations": int(np.isfinite(train_values).sum()),
                     "test_start": series.dates[split].date().isoformat(),
@@ -517,7 +580,8 @@ def evaluate_model_suite(
     best_model, fallback_note = _select_best_model(metrics)
     if fallback_note:
         series.warnings.append(fallback_note)
-    calibration_errors = _rolling_backtest_errors(best_model, values[:split], season)
+    calibration_actual, calibration_predicted = validation_predictions[best_model]
+    calibration_errors = np.abs(calibration_predicted - calibration_actual).tolist()
     interval_radius = float(np.quantile(calibration_errors, 0.90, method="higher"))
     error_sigma = float(np.sqrt(np.mean(np.square(calibration_errors))))
     selected_metric = next(row for row in metrics if row["model"] == best_model)
@@ -609,10 +673,17 @@ def persist_assessment(db: Database, assessment: dict[str, Any], *, artifacts_di
                 "status": metric["status"],
                 "mae": metric["mae"],
                 "selection_mae": metric.get("selection_mae"),
+                "selection_wape_pct": metric.get("selection_wape_pct"),
+                "horizon_days": metric.get("horizon_days"),
+                "horizon_periods": metric.get("horizon_periods"),
+                "horizon_mae": metric.get("horizon_mae"),
+                "horizon_rmse": metric.get("horizon_rmse"),
+                "horizon_wape_pct": metric.get("horizon_wape_pct"),
                 "rmse": metric["rmse"],
                 "r2": metric["r2"],
                 "wape_pct": metric["wape_pct"],
                 "mase": metric.get("mase"),
+                "bias": metric.get("bias"),
                 "interval_radius": metric.get("interval_radius"),
                 "forecast_error_sigma": metric.get("forecast_error_sigma"),
                 "prediction_interval_coverage_pct": metric.get("prediction_interval_coverage_pct"),
@@ -686,13 +757,19 @@ def load_saved_assessment(
         record = by_name[name]
         meta = json.loads(record.metrics_json or "{}")
         status = meta.get("status", "unavailable")
-        if status == "available" and (meta.get("selection_mae") is None or meta.get("mase") is None):
+        if status == "available" and (meta.get("selection_mae") is None or meta.get("selection_wape_pct") is None or meta.get("horizon_wape_pct") is None or meta.get("mase") is None):
             return None
         row = {
             "model": name,
             "status": status,
             "mae": meta.get("mae"),
             "selection_mae": meta.get("selection_mae"),
+            "selection_wape_pct": meta.get("selection_wape_pct"),
+            "horizon_days": meta.get("horizon_days"),
+            "horizon_periods": meta.get("horizon_periods"),
+            "horizon_mae": meta.get("horizon_mae"),
+            "horizon_rmse": meta.get("horizon_rmse"),
+            "horizon_wape_pct": meta.get("horizon_wape_pct"),
             "rmse": meta.get("rmse"),
             "r2": meta.get("r2"),
             "wape_pct": meta.get("wape_pct"),
@@ -722,8 +799,20 @@ def load_saved_assessment(
         if holdout_frame.empty or not {"date", "actual", "predicted"}.issubset(holdout_frame.columns):
             return None
         holdout_frame["date"] = pd.to_datetime(holdout_frame["date"], errors="coerce")
+        scored_horizon = min(steps, len(holdout_frame))
+        horizon_metrics = _calculate_metrics(
+            holdout_frame["actual"].to_numpy(dtype=float)[:scored_horizon],
+            holdout_frame["predicted"].to_numpy(dtype=float)[:scored_horizon],
+        )
+        row.update({
+            "horizon_days": horizon_days,
+            "horizon_periods": scored_horizon,
+            "horizon_mae": horizon_metrics["mae"],
+            "horizon_rmse": horizon_metrics["rmse"],
+            "horizon_wape_pct": horizon_metrics["wape_pct"],
+        })
         holdout_frames[name] = holdout_frame
-        future_values = _recursive_predict(name, series.values, payload.get("estimator"), steps, payload["seasonal_period"])
+        future_values = _recursive_predict(name, series.values, payload.get("estimator"), steps, payload["seasonal_period"], future_dates(series, steps))
         dates = future_dates(series, steps)
         forecasts[name] = pd.DataFrame({"date": dates, "forecast": future_values})
     successful = [row for row in metrics if row["status"] == "available"]
@@ -785,15 +874,19 @@ def data_hash_for_series(
     return prepare_series(history, site, material, frequency, source_label=source_label).data_hash
 
 
+@lru_cache(maxsize=2)
+def _read_metrics(path_text, modified, ledger_modified):
+    path = Path(path_text)
+    document = json.loads(path.read_text(encoding="utf-8"))
+    current_hash = hashlib.sha256(config.SOURCE_CSV.read_bytes()).hexdigest()
+    return document if document.get("dataset_sha256") == current_hash and document.get("model_version") == MODEL_VERSION else None
+
+
 def committed_metrics_document() -> dict[str, Any] | None:
-    """Read committed model outputs only when they match the active ledger bytes."""
-    path = config.PROJECT_ROOT / "docs" / "model_metrics.json"
-    if not path.exists() or not config.SOURCE_CSV.exists():
-        return None
+    """Validated portable prediction cache; invalidate on ledger or artifact change."""
+    path = config.PROJECT_ROOT / "artifacts" / "model_metrics.json"
     try:
-        document = json.loads(path.read_text(encoding="utf-8"))
-        current_hash = hashlib.sha256(config.SOURCE_CSV.read_bytes()).hexdigest()
-        return document if document.get("dataset_sha256", "").lower() == current_hash.lower() else None
+        return _read_metrics(str(path), path.stat().st_mtime_ns, config.SOURCE_CSV.stat().st_mtime_ns)
     except (OSError, json.JSONDecodeError):
         return None
 
@@ -816,7 +909,8 @@ def load_committed_assessment(
     if not rows:
         return None
     metrics = [{key: row.get(key) for key in (
-        "model", "status", "mae", "selection_mae", "rmse", "r2", "wape_pct", "mase",
+        "model", "status", "mae", "selection_mae", "selection_wape_pct", "rmse", "r2", "wape_pct", "mase", "bias",
+        "horizon_days", "horizon_periods", "horizon_mae", "horizon_rmse", "horizon_wape_pct",
         "interval_radius", "forecast_error_sigma", "prediction_interval_coverage_pct",
         "evaluation_observations", "training_observations", "test_start", "test_end",
         "training_start", "training_end", "message",
@@ -843,6 +937,20 @@ def load_committed_assessment(
             forecasts[model_name] = future
             holdouts[model_name] = holdout
             payloads[model_name] = {"feature_importance": row.get("feature_importance", [])}
+            metric = next((item for item in metrics if item.get("model") == model_name), None)
+            if metric is not None:
+                scored_horizon = min(steps, len(holdout))
+                horizon_values = _calculate_metrics(
+                    holdout["actual"].to_numpy(dtype=float)[:scored_horizon],
+                    holdout["predicted"].to_numpy(dtype=float)[:scored_horizon],
+                )
+                metric.update({
+                    "horizon_days": horizon_days,
+                    "horizon_periods": scored_horizon,
+                    "horizon_mae": horizon_values["mae"],
+                    "horizon_rmse": horizon_values["rmse"],
+                    "horizon_wape_pct": horizon_values["wape_pct"],
+                })
     selected_row = next((row for row in rows if row.get("model") == best_model), None)
     if selected_row is None or best_model not in forecasts:
         return None
@@ -886,25 +994,16 @@ def load_or_naive_assessment(
     """Load an offline-trained suite or produce a lightweight Naive fallback.
 
     Request handlers must not fit the tree or regression models. Those candidates
-    are trained by ``scripts.train_models`` and loaded from persisted artifacts.
+    are trained by ``inventory_app.training`` and loaded from persisted artifacts.
     """
-    saved = load_saved_assessment(
-        db,
-        history,
-        site=site,
-        material=material,
-        frequency=frequency,
-        horizon_days=horizon_days,
-        source_label=source_label,
-    )
-    if saved is not None:
-        return saved
-    committed = load_committed_assessment(
-        history, site=site, material=material, frequency=frequency,
-        horizon_days=horizon_days, source_label=source_label,
-    )
+    committed = load_committed_assessment(history, site=site, material=material, frequency=frequency,
+                                          horizon_days=horizon_days, source_label=source_label)
     if committed is not None:
         return committed
+    saved = load_saved_assessment(db, history, site=site, material=material, frequency=frequency,
+                                  horizon_days=horizon_days, source_label=source_label)
+    if saved is not None:
+        return saved
     assessment = evaluate_model_suite(
         history,
         site=site,
@@ -915,7 +1014,7 @@ def load_or_naive_assessment(
         source_label=source_label,
     )
     assessment["warnings"] = list(assessment["warnings"]) + [
-        "No compatible offline-trained model suite is available; the Naive baseline is used. Run python -m scripts.train_models to train candidate models."
+        "No compatible offline-trained model suite is available; the Naive baseline is used. Run python -m inventory_app.training to train candidate models."
     ]
     return assessment
 

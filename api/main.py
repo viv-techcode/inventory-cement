@@ -89,7 +89,7 @@ def create_app(*, database_url: str | None = None, auto_import_source: bool = Tr
         try:
             initialize_database(database)
             if auto_import_source and config.SOURCE_CSV.exists():
-                from scripts.load_operations import ensure_baseline_planner_history, ensure_ledger_baseline
+                from inventory_app.bootstrap import ensure_baseline_planner_history, ensure_ledger_baseline
 
                 seeded = ensure_ledger_baseline(database, config.SOURCE_CSV)
                 logger.info("Ledger baseline load: %s", seeded or "already present")

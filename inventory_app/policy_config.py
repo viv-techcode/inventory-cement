@@ -18,29 +18,5 @@ ORDER_COST_BY_MATERIAL_CLASS = {
     "general": 750.0,
 }
 
-MATERIAL_CLASSES = {
-    "AAC Blocks": "masonry",
-    "Binding Wire": "steel",
-    "Bricks": "masonry",
-    "Cement": "cement",
-    "Coarse Aggregate": "bulk",
-    "PVC Pipes": "general",
-    "Ready-Mix Concrete": "bulk",
-    "River Sand": "bulk",
-    "TMT Steel": "steel",
-    "Tiles": "finishes",
-}
-
-# Pack rounding is in the dataset's material unit, not package mass/volume.
-ORDER_PACK_SIZES = {
-    "AAC Blocks": 100.0,
-    "Binding Wire": 25.0,
-    "Bricks": 500.0,
-    "Cement": 50.0,
-    "Coarse Aggregate": 1.0,
-    "PVC Pipes": 10.0,
-    "Ready-Mix Concrete": 1.0,
-    "River Sand": 1.0,
-    "TMT Steel": 100.0,
-    "Tiles": 1.0,
-}
+MATERIAL_CLASSES = {"Clay Bricks": "masonry", "OPC Cement": "cement", "TMT Fe500D 12 mm": "steel", "River Sand": "bulk", "Aggregate 20 mm": "bulk"}
+ORDER_PACK_SIZES = {"Clay Bricks": 500.0, "OPC Cement": 50.0, "TMT Fe500D 12 mm": 500.0, "River Sand": 5.0, "Aggregate 20 mm": 5.0}

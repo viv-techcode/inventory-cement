@@ -9,6 +9,7 @@ from datetime import date, timedelta
 from pathlib import Path
 import pandas as pd
 import numpy as np
+from scripts.limit_materials import KEEP_MATERIALS
 
 START = date(2024, 4, 1)
 END = date(2026, 7, 2)
@@ -499,6 +500,8 @@ def build() -> dict[str, float | int | str]:
         writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n")
         writer.writeheader()
         for seq, event in enumerate(events, 1):
+            if event["material"] not in KEEP_MATERIALS:
+                continue
             row = {k: event[k] for k in FIELDS if k not in ("event_id",)}
             row["event_id"] = f"L{seq:06d}"
             row["date"] = event["date"].isoformat()
@@ -510,7 +513,8 @@ def build() -> dict[str, float | int | str]:
         saved = list(csv.DictReader(stream))
         
     expected_sites = set(SITES)
-    if len(saved) != 8490 or [row["event_id"] for row in saved] != [f"L{i:06d}" for i in range(1, 8491)]:
+    expected_ids = [f"L{i:06d}" for i, event in enumerate(events, 1) if event["material"] in KEEP_MATERIALS]
+    if [row["event_id"] for row in saved] != expected_ids:
         raise ValueError("Saved ledger row count or event sequence failed validation")
     if {row["site"] for row in saved} != expected_sites:
         raise ValueError("Saved ledger site set failed validation")
@@ -520,13 +524,13 @@ def build() -> dict[str, float | int | str]:
         raise ValueError("Saved ledger sort order failed validation")
         
     return {
-        "rows": len(events),
+        "rows": len(saved),
         "start": min(x["date"] for x in events).isoformat(),
         "end": max(x["date"] for x in events).isoformat(),
-        "sales": len(sales),
-        "receipts": sum(x["event_type"] == "purchase_receipt" for x in events),
-        "adjustments": 28,
-        "revenue_inr": round(sum(x["quantity"] * x["unit_price"] for x in sales), 2),
+        "sales": sum(x["event_type"] == "sale" for x in saved),
+        "receipts": sum(x["event_type"] == "purchase_receipt" for x in saved),
+        "adjustments": sum(x["event_type"] == "adjustment" for x in saved),
+        "revenue_inr": round(sum(float(x["quantity"]) * float(x["unit_price"]) for x in saved if x["event_type"] == "sale"), 2),
     }
 
 if __name__ == "__main__":
